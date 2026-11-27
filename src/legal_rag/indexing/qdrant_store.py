@@ -21,6 +21,23 @@ KEYWORD_INDEX_FIELDS = (
     "kind",
 )
 
+SEARCH_PAYLOAD_FIELDS = [
+    "chunk_id",
+    "doc_id",
+    "kind",
+    "paragraph_no",
+    "page_start",
+    "source_url",
+    "text",
+    "case_numbers",
+    "case_type",
+    "decision_date_bs",
+    "bench_type",
+    "referenced_acts",
+    "parties",
+    "facts_snippet",
+]
+
 
 def build_qdrant_filter(filters: Optional[Dict[str, Any]]) -> Optional[models.Filter]:
     """Convert a simple dict of metadata filters into a Qdrant Filter."""
@@ -53,12 +70,18 @@ class QdrantVerdictStore:
     ) -> None:
         self.settings = settings or get_settings()
         self.collection_name = self.settings.qdrant_collection
+        self._is_remote = False
+        self._collection_ready: Optional[int] = None
         if client is not None:
             self.client = client
         elif self.settings.qdrant_local_path:
             self.client = QdrantClient(path=self.settings.qdrant_local_path)
         else:
-            self.client = QdrantClient(url=self.settings.qdrant_url)
+            self._is_remote = True
+            self.client = QdrantClient(
+                url=self.settings.qdrant_url,
+                prefer_grpc=True,
+            )
 
     def wait_until_ready(self, timeout_sec: int = 60, poll_interval: float = 2.0) -> bool:
         """Wait for Qdrant server to respond before indexing."""
@@ -73,6 +96,8 @@ class QdrantVerdictStore:
 
     def ensure_collection(self, vector_dim: int) -> None:
         """Create the verdict_chunks collection and keyword payload indexes if missing."""
+        if self._collection_ready == int(vector_dim):
+            return
         existing = [c.name for c in self.client.get_collections().collections]
         if self.collection_name in existing:
             try:
@@ -91,12 +116,23 @@ class QdrantVerdictStore:
                 logger.debug("Could not inspect collection vector size: %s", exc)
 
         if self.collection_name not in existing:
+            quant_cfg = (
+                models.ScalarQuantization(
+                    scalar=models.ScalarQuantizationConfig(
+                        type=models.ScalarType.INT8,
+                        always_ram=True,
+                    )
+                )
+                if self._is_remote
+                else None
+            )
             self.client.create_collection(
                 collection_name=self.collection_name,
                 vectors_config=models.VectorParams(
                     size=vector_dim,
                     distance=models.Distance.COSINE,
                 ),
+                quantization_config=quant_cfg,
             )
             for field_name in KEYWORD_INDEX_FIELDS:
                 try:
@@ -107,12 +143,13 @@ class QdrantVerdictStore:
                     )
                 except Exception as exc:  # noqa: BLE001
                     logger.debug("Payload index creation skipped for %s: %s", field_name, exc)
+        self._collection_ready = int(vector_dim)
 
     def upsert_chunks(
         self,
         chunks: Sequence[Dict[str, Any]],
         vectors: Sequence[Sequence[float]],
-        batch_size: int = 64,
+        batch_size: int = 128,
     ) -> int:
         """Idempotently upsert chunk payloads and vectors by deterministic uuid5 chunk_id."""
         if not chunks or not vectors:
@@ -134,34 +171,51 @@ class QdrantVerdictStore:
                 )
             )
 
-        for start in range(0, len(points), batch_size):
+        total = len(points)
+        for start in range(0, total, batch_size):
+            is_last = (start + batch_size) >= total
             self.client.upsert(
                 collection_name=self.collection_name,
                 points=points[start : start + batch_size],
+                wait=is_last,
             )
-        return len(points)
+        return total
 
     def search(
         self,
         query_vector: Sequence[float],
-        top_n: int = 50,
+        top_n: int = 20,
         filters: Optional[Dict[str, Any]] = None,
     ) -> List[Tuple[Dict[str, Any], float]]:
         """Query Qdrant collection with optional payload filters."""
         if not query_vector:
             return []
-        existing = [c.name for c in self.client.get_collections().collections]
-        if self.collection_name not in existing:
-            return []
+        if self._collection_ready is None:
+            existing = [c.name for c in self.client.get_collections().collections]
+            if self.collection_name not in existing:
+                return []
+            self._collection_ready = len(query_vector)
 
         q_filter = build_qdrant_filter(filters)
-        response = self.client.query_points(
-            collection_name=self.collection_name,
-            query=list(query_vector),
-            query_filter=q_filter,
-            limit=top_n,
-            with_payload=True,
-        )
+        try:
+            query_kwargs: Dict[str, Any] = {
+                "collection_name": self.collection_name,
+                "query": list(query_vector),
+                "query_filter": q_filter,
+                "limit": top_n,
+                "with_payload": SEARCH_PAYLOAD_FIELDS,
+                "with_vectors": False,
+            }
+            if self._is_remote:
+                query_kwargs["search_params"] = models.SearchParams(hnsw_ef=64)
+            response = self.client.query_points(**query_kwargs)
+        except Exception:
+            self._collection_ready = None
+            existing = [c.name for c in self.client.get_collections().collections]
+            if self.collection_name not in existing:
+                return []
+            raise
+
         points = getattr(response, "points", None) or []
         return [
             (dict(pt.payload or {}), float(pt.score or 0.0))

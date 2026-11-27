@@ -8,6 +8,7 @@ import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
+import numpy as np
 from rank_bm25 import BM25Okapi
 
 from legal_rag.config import Settings, get_settings
@@ -55,8 +56,11 @@ def chunk_matches_filters(chunk: Dict[str, Any], filters: Optional[Dict[str, Any
     return True
 
 
+_SCALAR_FILTER_FIELDS = ("year_bs", "bench_type", "case_type", "doc_id", "kind")
+
+
 class BM25Index:
-    """Persisted BM25Okapi index over chunks with pre-scoring metadata filtering."""
+    """Persisted BM25Okapi index over chunks with numpy boolean mask pre-filtering."""
 
     def __init__(
         self,
@@ -67,17 +71,55 @@ class BM25Index:
             tokenize_nepali(c.get("embedded_text") or c.get("text") or "")
             for c in self.chunks
         ]
+        self.token_sets: List[frozenset[str]] = []
+        self._scalar_arrays: Dict[str, np.ndarray] = {}
         self.bm25: Optional[BM25Okapi] = (
             BM25Okapi(self.tokenized_corpus) if self.tokenized_corpus else None
         )
+        self._rebuild_fast_structures()
+
+    def _rebuild_fast_structures(self) -> None:
+        self.token_sets = [frozenset(toks) for toks in self.tokenized_corpus]
+        self._scalar_arrays = {
+            field: np.array([str(c.get(field) or "") for c in self.chunks], dtype=object)
+            for field in _SCALAR_FILTER_FIELDS
+        }
+
+    def _filtered_indices(self, filters: Optional[Dict[str, Any]]) -> List[int]:
+        n = len(self.chunks)
+        if not n:
+            return []
+        if not filters:
+            return list(range(n))
+
+        mask = np.ones(n, dtype=bool)
+        extra_filters: Dict[str, Any] = {}
+        for key, expected in filters.items():
+            if expected is None or expected == "":
+                continue
+            if key in self._scalar_arrays:
+                arr = self._scalar_arrays[key]
+                if isinstance(expected, list):
+                    if not expected:
+                        continue
+                    mask &= np.isin(arr, [str(x) for x in expected])
+                else:
+                    mask &= arr == str(expected)
+            else:
+                extra_filters[key] = expected
+
+        indices = np.flatnonzero(mask).tolist()
+        if extra_filters:
+            indices = [i for i in indices if chunk_matches_filters(self.chunks[i], extra_filters)]
+        return indices
 
     def search(
         self,
         query: str,
-        top_n: int = 50,
+        top_n: int = 20,
         filters: Optional[Dict[str, Any]] = None,
     ) -> List[Tuple[Dict[str, Any], float]]:
-        """Filter candidate chunks BEFORE scoring, then return top_n (chunk, score)."""
+        """Filter candidate chunks via numpy boolean mask BEFORE scoring."""
         if not self.chunks or self.bm25 is None:
             return []
 
@@ -85,23 +127,17 @@ class BM25Index:
         if not q_tokens:
             return []
 
-        # Filter candidate indices BEFORE scoring
-        candidate_indices = [
-            idx for idx, ch in enumerate(self.chunks) if chunk_matches_filters(ch, filters)
-        ]
+        candidate_indices = self._filtered_indices(filters)
         if not candidate_indices:
             return []
 
-        # Score only the filtered candidate subset via get_batch_scores
         scores = self.bm25.get_batch_scores(q_tokens, candidate_indices)
-        q_set = set(q_tokens)
+        q_set = frozenset(q_tokens)
         scored = []
         for idx, score in zip(candidate_indices, scores):
-            doc_tokens = set(self.tokenized_corpus[idx])
-            overlap = len(q_set & doc_tokens)
+            overlap = len(q_set & self.token_sets[idx])
             if overlap == 0:
                 continue
-            # On small corpora (e.g. 2 docs), rank_bm25 IDF can be <= 0 when a term appears in all docs.
             adj_score = float(score) if float(score) > 0.0 else float(overlap) * 0.01
             scored.append((self.chunks[idx], adj_score))
         scored.sort(key=lambda item: item[1], reverse=True)
@@ -122,6 +158,7 @@ class BM25Index:
         inst.chunks = data.get("chunks", [])
         inst.tokenized_corpus = data.get("tokenized_corpus", [])
         inst.bm25 = BM25Okapi(inst.tokenized_corpus) if inst.tokenized_corpus else None
+        inst._rebuild_fast_structures()
         return inst
 
 

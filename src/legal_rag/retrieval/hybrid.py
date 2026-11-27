@@ -77,6 +77,7 @@ class HybridRetriever:
         self.gemini = gemini_client
         self._doc_cache: Dict[str, Dict[str, Any]] = {}
         self._executor = ThreadPoolExecutor(max_workers=4, thread_name_prefix="hybrid-ret")
+        self._retrieval_executor = ThreadPoolExecutor(max_workers=2, thread_name_prefix="hybrid-bm25")
 
     def _default_interp(self, query: str) -> Dict[str, Any]:
         return {
@@ -90,6 +91,16 @@ class HybridRetriever:
             "used_llm": False,
         }
 
+    def _run_bm25_timed(
+        self,
+        q_text: str,
+        candidate_n: int,
+        filters: Optional[Dict[str, Any]],
+    ) -> Tuple[List[Tuple[Dict[str, Any], float]], float]:
+        t0 = time.perf_counter()
+        hits = self.bm25.search(query=q_text, top_n=candidate_n, filters=filters)
+        return hits, round((time.perf_counter() - t0) * 1000.0, 2)
+
     def _retrieve_single_query(
         self,
         q_text: str,
@@ -98,6 +109,12 @@ class HybridRetriever:
         use_hybrid: bool,
     ) -> Dict[str, Any]:
         sub_timings = {"embed_query": 0.0, "dense": 0.0, "bm25": 0.0}
+        bm_future = (
+            self._retrieval_executor.submit(self._run_bm25_timed, q_text, candidate_n, filters)
+            if (use_hybrid and self.bm25.chunks)
+            else None
+        )
+
         with timed_stage("embed_query", sub_timings):
             q_vec = self.embedder.embed_query(q_text)
         with timed_stage("dense", sub_timings):
@@ -108,13 +125,9 @@ class HybridRetriever:
             )
 
         bm_hits: List[Tuple[Dict[str, Any], float]] = []
-        if use_hybrid and self.bm25.chunks:
-            with timed_stage("bm25", sub_timings):
-                bm_hits = self.bm25.search(
-                    query=q_text,
-                    top_n=candidate_n,
-                    filters=filters,
-                )
+        if bm_future is not None:
+            bm_hits, bm_ms = bm_future.result()
+            sub_timings["bm25"] = bm_ms
         return {"dense_hits": dense_hits, "bm_hits": bm_hits, "timings": sub_timings}
 
     def _run_rewrite_timed(self, query: str) -> Tuple[Dict[str, Any], float]:
@@ -137,6 +150,8 @@ class HybridRetriever:
         dense_weight: float,
         bm25_weight: float,
         timings: Dict[str, float],
+        expand_context: bool = False,
+        max_chars: Optional[int] = None,
     ) -> Dict[str, Any]:
         ranked_lists: List[List[Tuple[str, float, Dict[str, Any]]]] = []
         weights: List[float] = []
@@ -185,11 +200,25 @@ class HybridRetriever:
                     continue
                 doc_counts[doc_id] += 1
 
-                parent = self._load_parent_doc(doc_id)
-                p_meta = parent.get("metadata", {})
-                p_lit = parent.get("litigants", {})
-                p_facts = (parent.get("content", {}).get("facts") or "").strip()
-                relevant_facts = p_facts[:600] + ("..." if len(p_facts) > 600 else "")
+                payload_parties = payload.get("parties")
+                if not expand_context and isinstance(payload_parties, dict):
+                    relevant_facts = str(payload.get("facts_snippet") or "")
+                    case_type = payload.get("case_type") or ""
+                    plaintiff = str(payload_parties.get("plaintiff") or "")
+                    defendant = str(payload_parties.get("defendant") or "")
+                else:
+                    parent = self._load_parent_doc(doc_id)
+                    p_meta = parent.get("metadata", {})
+                    p_lit = parent.get("litigants", {})
+                    p_facts = (parent.get("content", {}).get("facts") or "").strip()
+                    relevant_facts = p_facts[:600] + ("..." if len(p_facts) > 600 else "")
+                    case_type = payload.get("case_type") or p_meta.get("case_type") or ""
+                    plaintiff = ", ".join(p_lit.get("plaintiff_applicant") or [])
+                    defendant = ", ".join(p_lit.get("defendant_respondent") or [])
+
+                chunk_text = str(payload.get("text", "") or "")
+                if max_chars is not None and len(chunk_text) > max_chars:
+                    chunk_text = chunk_text[:max_chars].rstrip() + "..."
 
                 cid = item["chunk_id"]
                 rrf_val = round(float(item["rrf_score"]), 6)
@@ -210,16 +239,16 @@ class HybridRetriever:
                             "page": int(payload.get("page_start", 1) or 1),
                             "source_url": payload.get("source_url", ""),
                         },
-                        "chunk_text": payload.get("text", ""),
+                        "chunk_text": chunk_text,
                         "relevant_facts": relevant_facts,
                         "case": {
                             "case_numbers": payload.get("case_numbers") or [],
-                            "case_type": payload.get("case_type") or p_meta.get("case_type") or "",
+                            "case_type": case_type,
                             "decision_date_bs": payload.get("decision_date_bs") or "",
                             "bench_type": payload.get("bench_type") or "",
                             "parties": {
-                                "plaintiff": ", ".join(p_lit.get("plaintiff_applicant") or []),
-                                "defendant": ", ".join(p_lit.get("defendant_respondent") or []),
+                                "plaintiff": plaintiff,
+                                "defendant": defendant,
                             },
                         },
                         "referenced_acts": payload.get("referenced_acts") or [],
@@ -261,6 +290,7 @@ class HybridRetriever:
 
     def close(self) -> None:
         self._executor.shutdown(wait=False, cancel_futures=True)
+        self._retrieval_executor.shutdown(wait=False, cancel_futures=True)
 
     async def search_async(
         self,
@@ -272,6 +302,8 @@ class HybridRetriever:
         dense_weight: float = 1.0,
         bm25_weight: float = 1.0,
         debug: bool = False,
+        expand_context: bool = False,
+        max_chars: Optional[int] = None,
     ) -> Dict[str, Any]:
         """Run original-query retrieval and query rewrite concurrently with hard timeout."""
         timings: Dict[str, float] = {
@@ -333,6 +365,8 @@ class HybridRetriever:
             dense_weight=dense_weight,
             bm25_weight=bm25_weight,
             timings=timings,
+            expand_context=expand_context,
+            max_chars=max_chars,
         )
         timings["total"] = round((time.perf_counter() - t_total0) * 1000.0, 2)
         if debug:
@@ -349,6 +383,8 @@ class HybridRetriever:
         dense_weight: float = 1.0,
         bm25_weight: float = 1.0,
         debug: bool = False,
+        expand_context: bool = False,
+        max_chars: Optional[int] = None,
     ) -> Dict[str, Any]:
         """Run hybrid retrieval in parallel with query rewrite and hard timeout fallback."""
         timings: Dict[str, float] = {
@@ -412,6 +448,8 @@ class HybridRetriever:
                 dense_weight=dense_weight,
                 bm25_weight=bm25_weight,
                 timings=timings,
+                expand_context=expand_context,
+                max_chars=max_chars,
             )
 
         if debug:

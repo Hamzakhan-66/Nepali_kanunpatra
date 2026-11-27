@@ -84,6 +84,10 @@ def _base_payload(doc: Dict[str, Any]) -> Dict[str, Any]:
         if p.get("raw") or p.get("norm")
     ]
 
+    litigants = doc.get("litigants") or {}
+    raw_facts = normalize_text((doc.get("content") or {}).get("facts", "") or "")
+    facts_snippet = raw_facts[:400] + ("..." if len(raw_facts) > 400 else "")
+
     return {
         "doc_id": doc["doc_id"],
         "case_type": meta.get("case_type") or "",
@@ -96,6 +100,11 @@ def _base_payload(doc: Dict[str, Any]) -> Dict[str, Any]:
         "decision_date_bs": str(dt_obj.get("norm") or dt_obj.get("raw") or ""),
         "bench_type": bench.get("bench_type") or "",
         "judges": bench.get("judges") or [],
+        "parties": {
+            "plaintiff": ", ".join(litigants.get("plaintiff_applicant") or []),
+            "defendant": ", ".join(litigants.get("defendant_respondent") or []),
+        },
+        "facts_snippet": facts_snippet,
         "referenced_acts": referenced_acts,
         "referenced_sections": referenced_sections,
         "referenced_rules": referenced_rules,

@@ -11,10 +11,20 @@ from pathlib import Path
 from typing import Dict, List, Optional, Sequence
 
 import numpy as np
+from cachetools import TTLCache
 
 from legal_rag.config import Settings, get_settings
 from legal_rag.extraction.normalize import normalize_nfc
 from legal_rag.gemini_client import GeminiClient
+
+_QUERY_EMBED_TTL_CACHE: TTLCache[str, List[float]] = TTLCache(maxsize=1000, ttl=86400)
+_QUERY_EMBED_LOCK = threading.Lock()
+
+
+def clear_embed_memory_cache() -> None:
+    """Clear in-memory query embedding TTL cache."""
+    with _QUERY_EMBED_LOCK:
+        _QUERY_EMBED_TTL_CACHE.clear()
 
 
 class BaseEmbedder(ABC):
@@ -116,17 +126,17 @@ class SQLiteEmbeddingCache:
 
 
 class GeminiEmbedder(BaseEmbedder):
-    """Gemini embedding implementation with task types, batching, and SQLite cache."""
+    """Gemini embedding implementation with task types, batching, TTL memory cache, and SQLite cache."""
 
     def __init__(
         self,
         gemini_client: Optional[GeminiClient] = None,
         settings: Optional[Settings] = None,
-        batch_size: int = 32,
+        batch_size: int = 100,
     ) -> None:
         self.settings = settings or get_settings()
         self.gemini = gemini_client or GeminiClient(settings=self.settings)
-        self.batch_size = max(1, batch_size)
+        self.batch_size = max(1, min(100, batch_size))
         self.cache = SQLiteEmbeddingCache(self.settings.embed_cache_path)
 
     @property
@@ -142,18 +152,24 @@ class GeminiEmbedder(BaseEmbedder):
 
         results: List[Optional[List[float]]] = [cached.get(i) for i in range(len(norm_texts))]
 
-        for start in range(0, len(missing_indices), self.batch_size):
-            batch_idxs = missing_indices[start : start + self.batch_size]
-            batch_texts = [norm_texts[i] for i in batch_idxs]
+        # Deduplicate missing texts before calling Gemini
+        unique_missing: Dict[str, List[int]] = {}
+        for idx in missing_indices:
+            unique_missing.setdefault(norm_texts[idx], []).append(idx)
+
+        unique_texts = list(unique_missing.keys())
+        for start in range(0, len(unique_texts), self.batch_size):
+            batch_texts = unique_texts[start : start + self.batch_size]
             vecs = self.gemini.embed_texts(
                 batch_texts,
                 task_type=task_type,
                 model=self.model_name,
             )
             to_store: List[tuple[str, List[float]]] = []
-            for idx, txt, vec in zip(batch_idxs, batch_texts, vecs):
-                results[idx] = vec
+            for txt, vec in zip(batch_texts, vecs):
                 to_store.append((txt, vec))
+                for idx in unique_missing[txt]:
+                    results[idx] = vec
             self.cache.put_many(self.model_name, task_type, to_store)
 
         return [r if r is not None else [] for r in results]
@@ -162,8 +178,19 @@ class GeminiEmbedder(BaseEmbedder):
         return self._embed_with_cache(texts, task_type="RETRIEVAL_DOCUMENT")
 
     def embed_query(self, text: str) -> List[float]:
-        vecs = self._embed_with_cache([text], task_type="RETRIEVAL_QUERY")
-        return vecs[0] if vecs else []
+        norm = normalize_nfc(text)
+        mem_key = SQLiteEmbeddingCache._make_key(self.model_name, "RETRIEVAL_QUERY", norm)
+        with _QUERY_EMBED_LOCK:
+            hit = _QUERY_EMBED_TTL_CACHE.get(mem_key)
+            if hit is not None:
+                return list(hit)
+
+        vecs = self._embed_with_cache([norm], task_type="RETRIEVAL_QUERY")
+        vec = vecs[0] if vecs else []
+        if vec:
+            with _QUERY_EMBED_LOCK:
+                _QUERY_EMBED_TTL_CACHE[mem_key] = list(vec)
+        return vec
 
 
 class HashMockEmbedder(BaseEmbedder):

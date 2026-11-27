@@ -185,8 +185,13 @@ def create_app(
                     gemini=app_inst.state.rag.gemini,
                     settings=cfg,
                 )
+                app_inst.state.rag.retriever.search(
+                    query=DEFAULT_WARMUP_QUERIES[0],
+                    top_k=1,
+                    use_query_rewrite=False,
+                )
             except Exception as exc:  # noqa: BLE001
-                logger.warning("Rewrite cache warmup skipped: %s", exc)
+                logger.warning("Startup warmup skipped: %s", exc)
         try:
             yield
         finally:
