@@ -10,5 +10,9 @@ __pycache__
 data/qdrant_local
 data/bm25.pkl
 data/embed_cache.sqlite
+data/rewrite_cache.sqlite
 data/query_rewrite_cache.json
+data/.pipeline_state.json
 data/ocr/**/*.png
+data/ocr/**/*.jpg
+
