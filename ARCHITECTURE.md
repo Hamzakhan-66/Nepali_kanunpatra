@@ -113,3 +113,14 @@ Links statutory Acts (`ऐन` / `संहिता`) to their implementing Rul
 
 - **Idempotency & Rate-Limit Pool:** Workers key tasks by `(doc_id, stage, schema_version)`. A centralized Redis token-bucket coordinates `GEMINI_RPM` across workers, routing exhausted or repeated failures to a Dead-Letter Queue (DLQ).
 - **Freshness SLO & Blue/Green Reindex:** Target SLO: *new NKP issues published on `nkp.gov.np` ingested and searchable within 24 hours*, tracked via worker heartbeats and crawl-lag alerts. When chunking logic or embedding models change, index into `verdict_chunks_v2` in the background and atomically swap the Qdrant collection alias `verdict_chunks` with zero search downtime.
+
+---
+
+## 6. Performance Engineering (Implemented)
+
+- **Instrumentation (`src/legal_rag/utils/timing.py`, `api/main.py`):** `@timed` / `timed_stage` record per-stage latencies (`rewrite`, `embed_query`, `dense`, `bm25`, `rrf`, `parent_context`, `total`) exposed via `debug=true`, while ASGI middleware attaches `X-Process-Time-ms`.
+- **Latency & Caching Stack:**
+  1. **Zero thinking overhead:** `gen_config(kind=...)` sets `ThinkingConfig(thinking_budget=0)` and task-tight `max_output_tokens`, using `GEMINI_FAST_MODEL` for rewrite/extraction.
+  2. **Deterministic rewrite bypass + bounded parallel execution:** `is_vague()` + glossary lookup skip LLM calls on statutory queries; remaining vague queries execute rewrite concurrently with initial retrieval under `REWRITE_TIMEOUT_S=2.0`, falling back to original-query results on timeout.
+  3. **Multi-tier caching & single-round-trip context:** Memory `TTLCache` + SQLite caches for rewrites and embeddings (`embed_cache.sqlite`), 5-minute API response `TTLCache`, numpy boolean mask filtering for BM25, Qdrant selective payload projection + `hnsw_ef=64`, and embedded `parties`/`facts_snippet` chunk payloads.
+  4. **Measured Impact (`docs/perf-before.md` → `docs/perf-after.md`):** On the 50-request golden benchmark (10 queries × 5 repeats), API HTTP `p50` dropped from `15027.70 ms` to **`6.04 ms`** (`p95`: `29927.64 ms` → **`13.14 ms`**) with unchanged top-3 precision citations.

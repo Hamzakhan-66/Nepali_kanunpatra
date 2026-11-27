@@ -255,10 +255,26 @@ PYTHONPATH=src python -m legal_rag.remediation.review resolve <doc_id> \
 │   ├── act_rule_links.json         # Act <-> Niyamawali links
 │   └── usage.json                  # Gemini API token & error telemetry
 ├── src/legal_rag/                  # Application source package
-├── tests/                          # 28 pytest unit & smoke tests
+├── tests/                          # 32 pytest unit & smoke tests
 ├── scripts/run_demo.sh
 └── examples/search_requests.sh
 ```
+
+---
+
+## Performance & Caching
+
+Latency optimizations across the Gemini VLM/LLM pipeline and retrieval engine (`docs/perf-before.md` → `docs/perf-after.md`):
+
+- **Zero Thinking & Fast Rewrite Model (`gemini_client.py`):** `GEMINI_THINKING_BUDGET=0` disables hidden reasoning tokens on OCR, JSON extraction, and rewrite calls; `GEMINI_FAST_MODEL` (`gemini-3.1-flash-lite`) handles rewrite and gap-filling.
+- **LLM Off the Hot Search Path (`query_rewrite.py`, `hybrid.py`):** Glossary hits and precise legal queries (containing statutory terms like `ऐन`, `दफा`, `मुद्दा`, `रिट`) bypass Gemini completely. When LLM rewrite runs, it executes concurrently with original-query retrieval bounded by `REWRITE_TIMEOUT_S=2.0`, with memory `TTLCache` + `data/rewrite_cache.sqlite`.
+- **Single-Trip Indexes & Caching (`embedder.py`, `qdrant_store.py`, `bm25.py`, `prakaran_chunker.py`):** In-memory query embedding `TTLCache` + `data/embed_cache.sqlite`, concurrent dense + BM25 search via thread pool, numpy boolean mask pre-filtering, `parties` + `facts_snippet` stored in chunk payloads (no parent JSON disk reads), Qdrant `prefer_grpc=True` + `hnsw_ef=64` + `with_vectors=False`, and 5-minute API response `TTLCache` + `GZipMiddleware`.
+- **Incremental Fast Ingestion (`pipeline.py`, `ocr_gemini.py`):** 180 DPI grayscale JPEG rendering, text-layer bypass when valid, SHA-256 page OCR cache (`data/ocr_cache/`), bounded concurrent OCR (`OCR_CONCURRENCY=4`), fail-fast `RECITATION → L3 strips`, and `data/.pipeline_state.json` incremental skip.
+
+| Benchmark (`scripts/benchmark.py`, 10 queries × 5 repeats) | Before | After |
+|---|---|---|
+| Search `total` stage latency (`p50` / `p95` / mean) | 15025.97 ms / 29925.74 ms / 16814.77 ms | **0.09 ms / 6.96 ms / 1.13 ms** |
+| End-to-end HTTP `http_ms` (`p50` / `p95` / mean) | 15027.70 ms / 29927.64 ms / 16816.83 ms | **6.04 ms / 13.14 ms / 6.74 ms** |
 
 ---
 
@@ -268,7 +284,7 @@ PYTHONPATH=src python -m legal_rag.remediation.review resolve <doc_id> \
 PYTHONPATH=src pytest -v
 ```
 
-All **28 unit & smoke tests** cover Devanagari normalization, Bikram Sambat calendar bounds, regex/monotonic `प्रकरण` parsing, LLM grounding verification, validation rules & injected faults, OCR fallback ladder & HITL patching, RRF math, BM25 pre-filtering, Act ↔ Niyamawali linking, and FastAPI endpoints.
+All **32 unit & smoke tests** cover Devanagari normalization, Bikram Sambat calendar bounds, regex/monotonic `प्रकरण` parsing, LLM grounding verification, validation rules & injected faults, OCR fallback ladder & HITL patching, query-rewrite bypass/timeout & cache hits, incremental pipeline skip, RRF math, BM25 pre-filtering, Act ↔ Niyamawali linking, and FastAPI endpoints.
 
 ---
 
