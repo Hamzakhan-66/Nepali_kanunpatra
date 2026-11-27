@@ -1,10 +1,10 @@
 {
-  "total_calls": 196,
-  "successful_calls": 37,
+  "total_calls": 213,
+  "successful_calls": 54,
   "failed_calls": 159,
-  "prompt_tokens": 56280,
-  "candidate_tokens": 28447,
-  "total_tokens": 156665,
+  "prompt_tokens": 61673,
+  "candidate_tokens": 30269,
+  "total_tokens": 169462,
   "by_model": {
     "gemini-3.8-flash": {
       "calls": 89,
@@ -19,16 +19,16 @@
       "total_tokens": 92347
     },
     "gemini-3-flash-preview": {
-      "calls": 10,
-      "prompt_tokens": 10313,
-      "candidate_tokens": 8139,
-      "total_tokens": 33243
+      "calls": 17,
+      "prompt_tokens": 14965,
+      "candidate_tokens": 9961,
+      "total_tokens": 45299
     },
     "gemini-embedding-001": {
-      "calls": 5,
-      "prompt_tokens": 18825,
+      "calls": 15,
+      "prompt_tokens": 19566,
       "candidate_tokens": 0,
-      "total_tokens": 18825
+      "total_tokens": 19566
     }
   },
   "errors": [
@@ -633,5 +633,5 @@
       "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Q"
     }
   ],
-  "last_updated": "2026-11-27T13:29:22.960091+00:00"
+  "last_updated": "2026-11-27T16:00:09.548905+00:00"
 }

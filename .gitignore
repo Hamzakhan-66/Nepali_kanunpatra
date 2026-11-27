@@ -1,5 +1,10 @@
 # Secrets & local env
 .env
+.env.*
+!.env.example
+
+# Installers / binaries
+*.exe
 
 # Python
 __pycache__/

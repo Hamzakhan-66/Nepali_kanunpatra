@@ -1,42 +1,10 @@
 {
   "doc_id": "nkp-b3d34f8cc343",
   "status": "open",
-  "created_at": "2026-11-27T08:33:09.877420+00:00",
+  "created_at": "2026-11-27T13:28:48.941983+00:00",
   "items": [
     {
-      "error_id": "3d675767-27ee-470b-8512-591769b1071d",
-      "rule_id": "OCR_RECITATION",
-      "severity": "high",
-      "field": "pages[15].finish_reason",
-      "fields": [
-        "pages[15].finish_reason"
-      ],
-      "page": 15,
-      "image_path": "data/ocr/nkp-b3d34f8cc343/pages/page_15.png",
-      "ocr_text": "srareat «= wear, «=. epufercte,\n\nWourewe BARS saya of\nwT Ot TEMAS Gr IERT Foca\nWater Serer, aot Suicihtt Tm Wea Hero (consent paper)\narate mararefter aft Dare wt AT fererftet Wel RET SAE HATTT,\nare sarareiter aft eee Gaet BUTTS HAT VA, 203 9 HT ETHT Yo\narerfer -arerefter aft arerepsor SepTeT awl SUS (2) Sl HE Maat\ntheratt fife : 206 Wo low mater ferectoor Tort | RTA cafenct\n0 0-NF-0093 BRA ALG HY SETS TSRTSATS\nanita & aR WAT GUT Taxer\nFel: ST ToT afer RAS Art Provey fers\n\nHATOTAT TeUT ef OAT ASA I\nwiden / ufearet : ARS fee, ylferar (WRU 8)\n\ncarat STAT AS slot AYR fore,\nwifers ans fe@re BAe, FST AR Y, GRE / Ufearcler athete : fler ake\n\nGRITS FEY Oe ASTASTR ATS RAH aftanes ait Saree Get, sit\nag Prot SHAT YET Mee ay STAT WIT FIX A. vt FA PAR HS\nSHAT GAT Patel Ol VT REY AAT caer far aftrast ait fake par\nSica FATT\nfxg weal / arate hare : fear aS siferercar att\nweaelf / aah : ang feted, wrfers ans fare GreRcTret SER Aa fear, srferacHTew\naft, ast AR 4 or stot GRafca att serfer ea ores, aff Geter yout &\nSMART SEY Meth ate ait ar agenler ve weal atet cael st\narrett ate\n\n\" face evet oft afeer < geser saeftsa ahr:\nfea faareat Sa, ear, seus wt B OT.T.2042, HSH ¢, PAG 048\narse ager at fears wef",
-      "expected": "STOP",
-      "found": "NEEDS_REVIEW",
-      "candidates": [],
-      "status": "open"
-    },
-    {
-      "error_id": "65f05ce4-c2cb-443e-a2cc-8bf9ddd228dc",
-      "rule_id": "OCR_LOW_DEVANAGARI",
-      "severity": "medium",
-      "field": "pages[15].devanagari_ratio",
-      "fields": [
-        "pages[15].devanagari_ratio"
-      ],
-      "page": 15,
-      "image_path": "data/ocr/nkp-b3d34f8cc343/pages/page_15.png",
-      "ocr_text": "srareat «= wear, «=. epufercte,\n\nWourewe BARS saya of\nwT Ot TEMAS Gr IERT Foca\nWater Serer, aot Suicihtt Tm Wea Hero (consent paper)\narate mararefter aft Dare wt AT fererftet Wel RET SAE HATTT,\nare sarareiter aft eee Gaet BUTTS HAT VA, 203 9 HT ETHT Yo\narerfer -arerefter aft arerepsor SepTeT awl SUS (2) Sl HE Maat\ntheratt fife : 206 Wo low mater ferectoor Tort | RTA cafenct\n0 0-NF-0093 BRA ALG HY SETS TSRTSATS\nanita & aR WAT GUT Taxer\nFel: ST ToT afer RAS Art Provey fers\n\nHATOTAT TeUT ef OAT ASA I\nwiden / ufearet : ARS fee, ylferar (WRU 8)\n\ncarat STAT AS slot AYR fore,\nwifers ans fe@re BAe, FST AR Y, GRE / Ufearcler athete : fler ake\n\nGRITS FEY Oe ASTASTR ATS RAH aftanes ait Saree Get, sit\nag Prot SHAT YET Mee ay STAT WIT FIX A. vt FA PAR HS\nSHAT GAT Patel Ol VT REY AAT caer far aftrast ait fake par\nSica FATT\nfxg weal / arate hare : fear aS siferercar att\nweaelf / aah : ang feted, wrfers ans fare GreRcTret SER Aa fear, srferacHTew\naft, ast AR 4 or stot GRafca att serfer ea ores, aff Geter yout &\nSMART SEY Meth ate ait ar agenler ve weal atet cael st\narrett ate\n\n\" face evet oft afeer < geser saeftsa ahr:\nfea faareat Sa, ear, seus wt B OT.T.2042, HSH ¢, PAG 048\narse ager at fears wef",
-      "expected": ">= 0.45",
-      "found": "0.00",
-      "candidates": [],
-      "status": "open"
-    },
-    {
-      "error_id": "91b036f4-f89c-448e-9da2-bf1ba2bdcb38",
+      "error_id": "d06176e1-fd99-4dae-ae40-0a7d3792865b",
       "rule_id": "OCR_RECITATION",
       "severity": "high",
       "field": "pages[16].finish_reason",
@@ -52,7 +20,7 @@
       "status": "open"
     },
     {
-      "error_id": "cc4f425f-2361-4515-8735-ad98b5210f1e",
+      "error_id": "36cbd5fd-7fc2-4780-8149-3099bb04ab46",
       "rule_id": "OCR_LOW_DEVANAGARI",
       "severity": "medium",
       "field": "pages[16].devanagari_ratio",
@@ -68,7 +36,7 @@
       "status": "open"
     },
     {
-      "error_id": "d6c8fedb-e760-47a8-9194-c6b614c54f9c",
+      "error_id": "2e6947fa-c103-4607-8d8c-020e19324f98",
       "rule_id": "OCR_RECITATION",
       "severity": "high",
       "field": "pages[17].finish_reason",
@@ -84,7 +52,7 @@
       "status": "open"
     },
     {
-      "error_id": "13cbe6b3-03d6-4e36-9db4-51658eb9e2b7",
+      "error_id": "ba7dd2ec-d350-47f7-8d0c-019afe564998",
       "rule_id": "OCR_LOW_DEVANAGARI",
       "severity": "medium",
       "field": "pages[17].devanagari_ratio",
@@ -100,7 +68,7 @@
       "status": "open"
     },
     {
-      "error_id": "30849d2a-c2d7-44d0-9f8c-78326069ba7a",
+      "error_id": "47e773f6-e16c-4fdb-a27c-488f3666ebc9",
       "rule_id": "OCR_RECITATION",
       "severity": "high",
       "field": "pages[18].finish_reason",
@@ -116,7 +84,7 @@
       "status": "open"
     },
     {
-      "error_id": "419cfbbd-2b2f-4185-b1b7-d0187ff0fbdd",
+      "error_id": "d104f90e-df83-42d2-976f-65c84a71865b",
       "rule_id": "OCR_LOW_DEVANAGARI",
       "severity": "medium",
       "field": "pages[18].devanagari_ratio",
@@ -132,72 +100,71 @@
       "status": "open"
     },
     {
-      "error_id": "1cd39a62-9a22-4e00-9448-21b11f89b983",
-      "rule_id": "DATE_MISSING",
+      "error_id": "e6e7a725-1f80-454e-a987-da23f363eba5",
+      "rule_id": "OCR_RECITATION",
       "severity": "high",
-      "field": "metadata.decision_date_bs",
+      "field": "pages[19].finish_reason",
       "fields": [
-        "metadata.decision_date_bs"
+        "pages[19].finish_reason"
       ],
-      "page": 1,
-      "image_path": "data/ocr/nkp-b3d34f8cc343/pages/page_1.png",
-      "ocr_text": "",
-      "expected": "valid BS decision date",
-      "found": "missing",
+      "page": 19,
+      "image_path": "data/ocr/nkp-b3d34f8cc343/pages/page_19.png",
+      "ocr_text": "99429 - ce HHA fA. ech alent\n\nTACHA =A WAR VF, Joe Hl HT 42\n\nICANT Bleethad sat Bea Fret Presa\n\nSr SUSHT (4) Dr US (H) X (B) Hl AAMT\n\nVQ GUPAETS AR SMA ATS Apt vp\n\nweal eer Ueda Yer celeng e Pew\n\nAPT aret eect atertet sigt Bears fest TST\n\nWer aReval & TAA Be serercate Fafa\n2099102123 AT AVY ST |\n\nOfcraret UST Sc CUT\nsioanke tarda STAT 23 SPIE 20049\nAT His Majesty the King and Her Majesty\n\nthe Queen, The Royal Palace of Thailand,\n\nSES TRAIT BA SeToTAH) GAH SHARC\nff QoColoWl23 AT AAI thee |\nase seal stadt oR\nTa fuatt afta alenteng FSTASTER Swe\nger? qewe nPop Sores va See\nfet aR} Sach Soteietae AeEpt thee HAUT\n\nBangkok os cal Waa Geter wal x\n“my writer wife Mrs. Shanti Chaudhary” wt\n\nWF, 2039 H SH 3, 8 U48 fla VHT.\n2048, ASH & AA. CCvy, YB Vvg x\n\nSeeks TRE, VRE, Fite rave exferger\n\nALY. 2042 ASH ¢, FA. Go4¥, YB I\n\naidlpt 3raict fia B.R. Singh A wet\narraers ate terror Fite Fe AAT 9 ¢\nAMFST 93.88 FTAA ARTA letter of consent\nAT ASTIN Arch aeterS SATA Shh tT\n\naT oferta ret Reeraeat aS TeEpT Sar\n“UE WIR OA, 2003 Hl SH 19 Hl GIST\n2 Ht () & (SB) aan Aaeht cath Hrefaper\nfea, JoWL BY HT 222 Bl SIGHT (2) HT\n\nGENT RAT FG fra VA Fratet VSS\n\nCUS (H) X (GF) THT eT Rata ART AT\n\nTRat; at feracat Rat ",
+      "expected": "STOP",
+      "found": "NEEDS_REVIEW",
       "candidates": [],
       "status": "open"
     },
     {
-      "error_id": "c9a35ef3-7c24-47ab-9397-fec79b3f48b6",
-      "rule_id": "CASE_NO_MALFORMED",
+      "error_id": "29b71824-2a30-4ec8-b170-d3f867af5783",
+      "rule_id": "OCR_LOW_DEVANAGARI",
+      "severity": "medium",
+      "field": "pages[19].devanagari_ratio",
+      "fields": [
+        "pages[19].devanagari_ratio"
+      ],
+      "page": 19,
+      "image_path": "data/ocr/nkp-b3d34f8cc343/pages/page_19.png",
+      "ocr_text": "99429 - ce HHA fA. ech alent\n\nTACHA =A WAR VF, Joe Hl HT 42\n\nICANT Bleethad sat Bea Fret Presa\n\nSr SUSHT (4) Dr US (H) X (B) Hl AAMT\n\nVQ GUPAETS AR SMA ATS Apt vp\n\nweal eer Ueda Yer celeng e Pew\n\nAPT aret eect atertet sigt Bears fest TST\n\nWer aReval & TAA Be serercate Fafa\n2099102123 AT AVY ST |\n\nOfcraret UST Sc CUT\nsioanke tarda STAT 23 SPIE 20049\nAT His Majesty the King and Her Majesty\n\nthe Queen, The Royal Palace of Thailand,\n\nSES TRAIT BA SeToTAH) GAH SHARC\nff QoColoWl23 AT AAI thee |\nase seal stadt oR\nTa fuatt afta alenteng FSTASTER Swe\nger? qewe nPop Sores va See\nfet aR} Sach Soteietae AeEpt thee HAUT\n\nBangkok os cal Waa Geter wal x\n“my writer wife Mrs. Shanti Chaudhary” wt\n\nWF, 2039 H SH 3, 8 U48 fla VHT.\n2048, ASH & AA. CCvy, YB Vvg x\n\nSeeks TRE, VRE, Fite rave exferger\n\nALY. 2042 ASH ¢, FA. Go4¥, YB I\n\naidlpt 3raict fia B.R. Singh A wet\narraers ate terror Fite Fe AAT 9 ¢\nAMFST 93.88 FTAA ARTA letter of consent\nAT ASTIN Arch aeterS SATA Shh tT\n\naT oferta ret Reeraeat aS TeEpT Sar\n“UE WIR OA, 2003 Hl SH 19 Hl GIST\n2 Ht () & (SB) aan Aaeht cath Hrefaper\nfea, JoWL BY HT 222 Bl SIGHT (2) HT\n\nGENT RAT FG fra VA Fratet VSS\n\nCUS (H) X (GF) THT eT Rata ART AT\n\nTRat; at feracat Rat ",
+      "expected": ">= 0.45",
+      "found": "0.00",
+      "candidates": [],
+      "status": "open"
+    },
+    {
+      "error_id": "7ffd7377-b82f-4469-a426-f20dd6564d4c",
+      "rule_id": "OCR_RECITATION",
       "severity": "high",
-      "field": "metadata.case_numbers",
+      "field": "pages[20].finish_reason",
       "fields": [
-        "metadata.case_numbers"
+        "pages[20].finish_reason"
       ],
-      "page": 1,
-      "image_path": "data/ocr/nkp-b3d34f8cc343/pages/page_1.png",
-      "ocr_text": "",
-      "expected": "at least one valid case number (e.g. 079-WO-1234)",
-      "found": "missing",
+      "page": 20,
+      "image_path": "data/ocr/nkp-b3d34f8cc343/pages/page_20.png",
+      "ocr_text": "Alet OHA UH, 2063, IMG\n\nUfet AAT BSISIER ASH AM Socks Al\n\ncaer aefdare X Met sgrordt Yer afersat\n\naReer | cer oRTAT Wepre SecRaTaTAT\n\nATRIA Qo4o Ger asctnrat fer wferaret\n\nat adler ares carrersene these fears yw\n\nSSR SAT fears AH AH Tele ATS\n\nOfy Stet Veet Sfeerrent SAT set street SSRT\n\nHer Avl OfF ew | orice afar fears BA\n\nBeers WW straxarat fear eRaew | wfsart\n\nX fears aver off et ages war aretet\n\nASM Ae ap Pilewst sora\n\nReet HT Aer SIA BF | 23 STE 2004\n\nURC Year St aret anedt deters creat\n\nA MscUUSGT WARNS VN AT\n\nfasta “ARO” geaste Users TRUaT\n\ncaval Faces Get Yo AFAR 9888 AT GIR\n\nSRIHS | MSc USHT Wales cial Ta\n\nTIRVaT letter of consent Tet et aeNter\n\nX adler fF B.R. Singh as crftauent WSS\n\namthet Gar ony faertt as fafeeed ataeerat\n\nalfeer Fecht 04, state arclaeceot FEctet\n\nVHT MCAS FSTASTGR ASAS ATGUT ARTVT\n\n9 Fac Graal WaaraH Veanl CRIKS | BT\n\n&1 | Ufcarel Geiser ASet SA TAAAT\n\nRefer wet steretetal ae soretRTaTe Pte\n\nBh SMAI Ar Belomens wart\n\nJouglosi2q Ar vel theca VAT tH,\n\nav qf Gl Grenada FeRres SHR Tay\n\n2039 Gl SH 3 48; Fahl Hy, seater\nTHATCH 00 FIL TA. BT.T, 2042, HSH C,\nPLA. §048 TAT A.GTLG, 208, sw &, FLA.\nC684 aT UfcoTed Rrarraet oferepet Serer\n\nATCT GB | Hite Wea Ueny",
+      "expected": "STOP",
+      "found": "NEEDS_REVIEW",
       "candidates": [],
       "status": "open"
     },
     {
-      "error_id": "9ecc0aea-c451-4de4-b674-3f574733c530",
-      "rule_id": "JUDGES_MISSING",
+      "error_id": "f8e25fae-3071-4477-a4d5-6f819441abbe",
+      "rule_id": "OCR_LOW_DEVANAGARI",
       "severity": "medium",
-      "field": "metadata.bench.judges",
+      "field": "pages[20].devanagari_ratio",
       "fields": [
-        "metadata.bench.judges"
+        "pages[20].devanagari_ratio"
       ],
-      "page": 1,
-      "image_path": "data/ocr/nkp-b3d34f8cc343/pages/page_1.png",
-      "ocr_text": "",
-      "expected": ">= 1 judge name",
-      "found": "empty",
+      "page": 20,
+      "image_path": "data/ocr/nkp-b3d34f8cc343/pages/page_20.png",
+      "ocr_text": "Alet OHA UH, 2063, IMG\n\nUfet AAT BSISIER ASH AM Socks Al\n\ncaer aefdare X Met sgrordt Yer afersat\n\naReer | cer oRTAT Wepre SecRaTaTAT\n\nATRIA Qo4o Ger asctnrat fer wferaret\n\nat adler ares carrersene these fears yw\n\nSSR SAT fears AH AH Tele ATS\n\nOfy Stet Veet Sfeerrent SAT set street SSRT\n\nHer Avl OfF ew | orice afar fears BA\n\nBeers WW straxarat fear eRaew | wfsart\n\nX fears aver off et ages war aretet\n\nASM Ae ap Pilewst sora\n\nReet HT Aer SIA BF | 23 STE 2004\n\nURC Year St aret anedt deters creat\n\nA MscUUSGT WARNS VN AT\n\nfasta “ARO” geaste Users TRUaT\n\ncaval Faces Get Yo AFAR 9888 AT GIR\n\nSRIHS | MSc USHT Wales cial Ta\n\nTIRVaT letter of consent Tet et aeNter\n\nX adler fF B.R. Singh as crftauent WSS\n\namthet Gar ony faertt as fafeeed ataeerat\n\nalfeer Fecht 04, state arclaeceot FEctet\n\nVHT MCAS FSTASTGR ASAS ATGUT ARTVT\n\n9 Fac Graal WaaraH Veanl CRIKS | BT\n\n&1 | Ufcarel Geiser ASet SA TAAAT\n\nRefer wet steretetal ae soretRTaTe Pte\n\nBh SMAI Ar Belomens wart\n\nJouglosi2q Ar vel theca VAT tH,\n\nav qf Gl Grenada FeRres SHR Tay\n\n2039 Gl SH 3 48; Fahl Hy, seater\nTHATCH 00 FIL TA. BT.T, 2042, HSH C,\nPLA. §048 TAT A.GTLG, 208, sw &, FLA.\nC684 aT UfcoTed Rrarraet oferepet Serer\n\nATCT GB | Hite Wea Ueny",
+      "expected": ">= 0.45",
+      "found": "0.00",
       "candidates": [],
       "status": "open"
     },
     {
-      "error_id": "21e226c7-5ed0-4005-9661-40a1427f5227",
-      "rule_id": "PARTIES_MISSING",
-      "severity": "medium",
-      "field": "litigants.plaintiff_applicant",
-      "fields": [
-        "litigants.plaintiff_applicant",
-        "litigants.defendant_respondent"
-      ],
-      "page": 1,
-      "image_path": "data/ocr/nkp-b3d34f8cc343/pages/page_1.png",
-      "ocr_text": "",
-      "expected": "non-empty plaintiff and defendant",
-      "found": "missing litigants.plaintiff_applicant, litigants.defendant_respondent",
-      "candidates": [],
-      "status": "open"
-    },
-    {
-      "error_id": "689da9da-100a-4451-a8c5-5e4cc75528a5",
+      "error_id": "b83c17e5-676e-42c9-b072-9bb3a6e49061",
       "rule_id": "FACTS_MISSING",
       "severity": "high",
       "field": "content.facts",
@@ -213,7 +180,7 @@
       "status": "open"
     },
     {
-      "error_id": "8484909e-a835-4121-b748-5a9230410dd6",
+      "error_id": "53983adb-d5b8-4bc8-ba70-525c52024997",
       "rule_id": "PARAGRAPH_NONE",
       "severity": "high",
       "field": "paragraphs",

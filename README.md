@@ -1,139 +1,240 @@
 # Nepali Legal RAG — Nepal Kanoon Patrika (NKP) Verdicts
 
-End-to-end ingestion, resilient Gemini VLM + Tesseract OCR, Bikram Sambat validation, HITL remediation, `प्रकरण`-level chunking, and hybrid BM25 + Qdrant search API for Supreme Court of Nepal verdicts.
+End-to-end ingestion, resilient Gemini VLM + Tesseract OCR, Bikram Sambat validation, Human-in-the-Loop (HITL) remediation, `प्रकरण`-aligned chunking, hybrid BM25 + Qdrant RRF search, and a unified **Chatbot & Observability Web Console** for Supreme Court of Nepal verdicts ([nkp.gov.np](https://nkp.gov.np/nkppdf)).
+
+---
+
+## Key Capabilities
+
+- **Resilient NKP Scraper (`src/legal_rag/scraper/nkp_scraper.py`):** Scrapes `https://nkp.gov.np/nkppdf` (with `/bulletin` and `supremecourt.gov.np/publication/materials/*.pdf` mirror fallback on HTTP 404), deduplicates by SHA-256, and falls back gracefully to local PDFs in `data/raw/`.
+- **Legacy-Font Rejection & 5-Level OCR Ladder (`src/legal_rag/extraction/`):** Detects and rejects Preeti/Kantipur legacy-font mojibake text layers (`legacy_font_mojibake_ratio > 0.02`), skips front-matter/TOC pages on full NKP volumes (`find_first_verdict_page`), rasterizes at 220 DPI, and executes `L1 (Gemini full page) → L2 (layout prompt + BLOCK_NONE) → L3 (3 horizontal strips with 5% overlap + stitch dedupe) → L4 (Tesseract nep+hin) → L5 (HITL queue)` with per-page JSON caching.
+- **Free-Tier Gemini Resilience (`src/legal_rag/gemini_client.py`):** Thread-safe RPM rate limiter, `45s` HTTP timeout, exponential backoff + jitter on transient `429/503/504` errors, fast-fail + rotation to `GEMINI_FALLBACK_MODEL` on daily quota limits, and persistent token accounting in `data/usage.json`.
+- **Deterministic Normalization & Hybrid Parsing (`src/legal_rag/parsing/`):** Unicode NFC normalization, `०-९` ↔ `0-9` digit mapping, numeric-context `O/o/l/I` repair, regex metadata extraction, `तथ्य खण्ड` / `ठहर खण्ड` splitting, monotonic `प्रकरण` sequence parsing, statute/precedent citation extraction, and `>= 0.90` fuzzy-grounded LLM fallback.
+- **21 Validation Rules, Quarantine Gate & HITL (`src/legal_rag/validation/`, `src/legal_rag/remediation/`):** Validates Bikram Sambat calendar dates (`BS_MONTH_DAYS`), cross-field consistency (`CASE_NO_YEAR_MISMATCH`, `BENCH_COUNT_MISMATCH`), and structural completeness. Quarantines failing documents from search until resolved via the HITL CLI or Web UI.
+- **`प्रकरण`-Level Chunking & Hybrid RRF Retrieval (`src/legal_rag/chunking/`, `indexing/`, `retrieval/`):** Emits deterministic `uuid5` chunks (`header`, `facts`, and per-`प्रकरण`), embeds with `gemini-embedding-001` (SQLite cached), indexes into Qdrant + Nepali-stopword-filtered BM25 (`bm25.pkl`), expands colloquial queries via `glossary.json` + Gemini (`query_rewrite_v1.md`), and fuses rankings with Reciprocal Rank Fusion (`k=60`).
+- **Act ↔ Niyamawali Linking Prototype (`src/legal_rag/linking/act_niyamawali.py`):** Links Acts (`ऐन`) to Rules (`नियमावली`) via enabling-clause regexes, normalized base matching, and char n-gram TF-IDF (`data/act_rule_links.json`).
+- **Unified Chatbot & API Console (`src/legal_rag/api/`):** Single-page web UI at `/` combining grounded Nepali RAG chat, hybrid search filters, verdict & error tables, Act ↔ Rule links, interactive HITL resolution, and Prometheus metrics.
+
+---
 
 ## Architecture Overview
 
-```
-  nkp.gov.np / supremecourt.gov.np (or local data/raw/*.pdf)
-         │
-         ▼
-  [1. Scraper & PyMuPDF Page Check] ──► rejects Preeti/Kantipur mojibake text layers
-         │
-         ▼
-  [2. Resilient Per-Page OCR Ladder]
-     L1 (Gemini full page) ─► L2 (alt prompt + relaxed safety)
-       ─► L3 (3 horizontal strips, 5% overlap) ─► L4 (Tesseract nep+hin) ─► L5 (HITL)
-         │
-         ▼
-  [3. Deterministic Normalization & Hybrid Parsing]
-     NFC + ०-९↔0-9 + regex metadata/sections/monotonic प्रकरण + grounded LLM fallback
-         │
-         ▼
-  [4. Validation Rules & Remediation] ──► failed/needs_review ──► data/review_queue/ (HITL CLI)
-         │ (quarantine gate: passed* only)
-         ▼
-  [5. प्रकरण Chunker + Indexers]
-     uuid5 chunks ──► Gemini Embeddings (SQLite cache) ─► Qdrant
-                  └──► Nepali Stopword Tokenizer ───────► BM25 (bm25.pkl)
-         │
-         ▼
-  [6. FastAPI Search Service] (/api/v1/verdicts/search)
-     glossary.json + Gemini query rewrite ──► Dense + BM25 ──► RRF (k=60)
+```mermaid
+flowchart TD
+    A["NKP Portal / Local PDFs (data/raw/)"] --> B["Scraper & PyMuPDF Check (skip TOC, reject Kantipur mojibake)"]
+    B --> C["Per-Page OCR Ladder: L1 -> L2 -> L3 Strips -> L4 Tesseract -> L5 HITL"]
+    C --> D["NFC Normalization + Deterministic Regex + Grounded LLM Fallback"]
+    D --> E{"21 Validation Rules & Quarantine Gate"}
+    E -- "needs_review / failed" --> F["data/review_queue/ (HITL CLI & Web UI)"]
+    F -- "resolve & re-index" --> G
+    E -- "passed / passed_with_warnings" --> G["प्रकरण Chunker (deterministic uuid5)"]
+    G --> H["Gemini Embeddings (SQLite cache) -> Qdrant"]
+    G --> I["Nepali Tokenizer -> BM25 (bm25.pkl)"]
+    H --> J["Hybrid RRF (k=60) + Glossary/LLM Query Rewrite"]
+    I --> J
+    J --> K["FastAPI Chatbot UI (/) & Search API (/api/v1/verdicts/*)"]
 ```
 
 ---
 
+## Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Language & Runtime | Python 3.11+ (`requirements.txt`, pinned) |
+| LLM / VLM / Embeddings | `google-genai` SDK (`gemini-3.5-flash` / `gemini-3-flash-preview`, `gemini-embedding-001`) |
+| PDF & OCR | PyMuPDF (`pymupdf`), Pillow, `pytesseract` (`nep+hin`) |
+| Vector Store & Lexical Search | Qdrant (`qdrant-client`) + `rank-bm25` fused via RRF |
+| API & UI | FastAPI, Pydantic v2, Uvicorn, Prometheus Client, Vanilla HTML/JS Chatbot UI |
+| Containerization | Docker + Docker Compose (`qdrant`, `pipeline`, `api`) |
+
+---
+
 ## Prerequisites
-- **Docker & Docker Compose** (recommended one-command run)
-- OR **Python 3.11+** with `tesseract-ocr` (`nep`, `hin`) for local execution
-- **Google Gemini API Key** (free tier supported)
+
+- **Docker & Docker Compose** (for one-command containerized deployment), **or**
+- **Python 3.11+** (with `tesseract-ocr`, `tesseract-ocr-nep`, `tesseract-ocr-hin` for local `L4` fallback)
+- **Google Gemini API Key** (free tier supported via Google AI Studio)
 
 ---
 
 ## Environment Variables (`.env`)
 
-Copy `.env.example` to `.env` and fill in your key:
+Copy `.env.example` to `.env` and set your API key (`.env` is gitignored and never committed):
+
+```bash
+cp .env.example .env
+```
 
 | Variable | Default | Description |
 |---|---|---|
 | `GEMINI_API_KEY` | *(required for live OCR/embed)* | Google AI Studio API key |
-| `GEMINI_MODEL` | `gemini-3.5-flash` | Gemini VLM/LLM model name |
-| `GEMINI_EMBED_MODEL` | `gemini-embedding-001` | Gemini multilingual embedding model |
+| `GEMINI_MODEL` | `gemini-3.5-flash` | Primary Gemini VLM/LLM model |
+| `GEMINI_FALLBACK_MODEL` | `gemini-3-flash-preview` | Automatic fallback when primary hits daily free-tier quota |
+| `GEMINI_EMBED_MODEL` | `gemini-embedding-001` | Multilingual Nepali embedding model (`3072`-dim) |
 | `GEMINI_RPM` | `8` | Free-tier requests-per-minute cap |
-| `OCR_MAX_PAGES` | `8` | Max pages per PDF per run (`0` = all pages; full NKP issues are 170–212 pages) |
-| `QDRANT_URL` | `http://localhost:6333` | Qdrant endpoint (`http://qdrant:6333` in Docker Compose) |
+| `OCR_MAX_PAGES` | `8` | Max verdict pages per PDF per run (`0` = all pages) |
+| `QDRANT_URL` | `http://localhost:6333` | Qdrant server URL (`http://qdrant:6333` in Docker Compose) |
+| `QDRANT_LOCAL_PATH` | `""` | Optional local disk Qdrant path (e.g. `data/qdrant_local`) for running without Docker |
 | `QDRANT_COLLECTION` | `verdict_chunks` | Qdrant collection name |
 | `DATA_DIR` | `data` | Data directory (`/app/data` in Docker Compose) |
 
 ---
 
-## Quick Start (Docker Compose)
+## Quick Start
+
+### Option 1: Docker Compose (Recommended)
 
 ```bash
 cp .env.example .env
-# Edit .env and set GEMINI_API_KEY=...
+# Add GEMINI_API_KEY=... to .env
 docker compose up --build
 ```
 
-This starts `qdrant`, runs `pipeline` (`python -m legal_rag.pipeline run --all`) once, and starts `api` on `http://localhost:8000`.
-Interactive OpenAPI docs are available at `http://localhost:8000/docs`.
+This starts `qdrant` (`6333`), runs `pipeline` (`python -m legal_rag.pipeline run --all`) once, and launches `api` on `http://localhost:8000`.
+
+### Option 2: Local Setup (Without Docker)
+
+1. **Create virtual environment and install dependencies:**
+   ```bash
+   python -m venv .venv
+   # Windows: .venv\Scripts\activate
+   # Linux/macOS: source .venv/bin/activate
+   pip install -r requirements.txt
+   ```
+
+2. **Run the pipeline (if not using pre-processed `data/`):**
+   ```bat
+   :: Windows Command Prompt (cmd.exe)
+   set PYTHONPATH=src&& set QDRANT_LOCAL_PATH=data/qdrant_local&& .venv\Scripts\python.exe -m legal_rag.pipeline run --all --max-pages 12
+   ```
+
+3. **Start the Chatbot & API server (single command):**
+   - **Windows Command Prompt (`cmd.exe`):**
+     ```bat
+     set PYTHONPATH=src&& set QDRANT_LOCAL_PATH=data/qdrant_local&& .venv\Scripts\python.exe -m uvicorn legal_rag.api.main:app --host 0.0.0.0 --port 8000
+     ```
+   - **PowerShell:**
+     ```powershell
+     $env:PYTHONPATH="src"; $env:QDRANT_LOCAL_PATH="data/qdrant_local"; .\.venv\Scripts\python.exe -m uvicorn legal_rag.api.main:app --host 0.0.0.0 --port 8000
+     ```
+   - **Linux / macOS:**
+     ```bash
+     PYTHONPATH=src QDRANT_LOCAL_PATH=data/qdrant_local .venv/bin/python -m uvicorn legal_rag.api.main:app --host 0.0.0.0 --port 8000
+     ```
+
+4. **Open in browser:**
+   - **Chatbot & Console UI:** http://localhost:8000/
+   - **Swagger OpenAPI Docs:** http://localhost:8000/docs
 
 ---
 
-## Running Steps Individually (Local Python)
+## Running Individual Steps
 
 ```bash
-python -m venv .venv
-# Activate .venv, then:
-pip install -r requirements.txt
-export PYTHONPATH=src   # PowerShell: $env:PYTHONPATH="src"
+export PYTHONPATH=src   # Windows cmd: set PYTHONPATH=src
 
-# 1. Scrape >=2 NKP PDFs into data/raw/
+# 1. Scrape >= 2 NKP PDFs into data/raw/
 python -m legal_rag.scraper.nkp_scraper
 
-# 2. Run full ingestion + validation + chunking + indexing pipeline
-python -m legal_rag.pipeline run --all --max-pages 8
+# 2. Run ingestion + OCR + parse + validate + chunk + index
+python -m legal_rag.pipeline run --all --max-pages 12
 
-# 3. Run fault-injection observability demo (writes data/ingestion_error_log.demo.json)
+# 3. Run synthetic fault-injection demo (writes data/ingestion_error_log.demo.json)
 python -m legal_rag.validation.demo_faults
 
-# 4. Serve FastAPI locally
-uvicorn legal_rag.api.main:app --host 0.0.0.0 --port 8000
+# 4. Run full unit & smoke test suite
+pytest -v
 ```
 
 ---
 
-## Where Outputs Land
-- `data/raw/` — Downloaded NKP PDFs and `manifest.json`
-- `data/ocr/<doc_id>/` — Per-page PNGs, `page_<n>.<level>.json` raw responses, `full.txt`
-- `data/processed/<doc_id>.json` — Structured verdict metadata, `प्रकरण` paragraphs, citations, and chunks
-- `data/ingestion_error_log.json` — Structured validation error log (`high` / `medium` / `low`)
-- `data/ingestion_error_log.demo.json` — Synthetic fault-injection demonstration log
-- `data/review_queue/<doc_id>.json` — Unresolved HITL items
-- `data/corrections.jsonl` — Append-only HITL human corrections log
-- `data/usage.json` — Gemini API call & token accounting
-- `data/act_rule_links.json` — Prototype Act ↔ Niyamawali links
-- `data/embed_cache.sqlite` & `data/bm25.pkl` — Embedding cache and BM25 index
+## Web UI & API Endpoints
 
----
+| Endpoint | Method | Purpose |
+|---|---|---|
+| `/` | `GET` | Interactive Chatbot & API Observability Console |
+| `/docs` | `GET` | Swagger OpenAPI documentation |
+| `/health` | `GET` | Qdrant, BM25, and processed document health status |
+| `/metrics` | `GET` | Prometheus metrics (`legal_rag_search_requests_total`, latency histogram) |
+| `/api/v1/verdicts/chat` | `POST` | Grounded Nepali RAG chatbot response + `प्रकरण` citations |
+| `/api/v1/verdicts/search` | `POST` | Hybrid BM25 + dense RRF search with BS metadata filters |
+| `/api/v1/verdicts` | `GET` | List processed NKP verdicts, confidence scores, and statuses |
+| `/api/v1/errors` | `GET` | Structured ingestion validation error log |
+| `/api/v1/links` | `GET` | Prototype Act ↔ Niyamawali links |
+| `/api/v1/review-queue` | `GET` | List documents in the HITL review queue |
+| `/api/v1/review-queue/{doc_id}` | `GET` | Inspect flagged items & OCR snippets for a document |
+| `/api/v1/review-queue/{doc_id}/resolve` | `POST` | Patch field, revalidate, log to `corrections.jsonl`, and re-index |
 
-## API Usage (`curl` Examples)
-
-See `examples/search_requests.sh`:
+### Sample API Requests
 
 ```bash
 # Health check
 curl -sS http://localhost:8000/health | python -m json.tool
 
-# Hybrid search with metadata filters
+# Hybrid search with Bikram Sambat metadata filters
 curl -sS -X POST http://localhost:8000/api/v1/verdicts/search \
   -H "Content-Type: application/json" \
   -d '{
-    "query": "अन्तरिम आदेश जारी हुने आधार र शर्तहरू के के हुन्?",
+    "query": "अंश चलन् र विवाह प्रमाण सम्बन्धी मुद्दामा प्रमाण ऐनको व्यवस्था के छ?",
     "top_k": 5,
-    "filters": {"year_bs": "2080", "bench_type": "संयुक्त इजलास"},
+    "filters": {"year_bs": "2081", "bench_type": "पूर्ण इजलास"},
     "use_hybrid": true
   }' | python -m json.tool
 
-# Vague / colloquial query expansion
-curl -sS -X POST http://localhost:8000/api/v1/verdicts/search \
+# Grounded Chatbot Q&A
+curl -sS -X POST http://localhost:8000/api/v1/verdicts/chat \
   -H "Content-Type: application/json" \
   -d '{
-    "query": "कसैले मलाई ठगी गर्‍यो र जग्गा हडप्यो भने के कानूनी उपचार पाइन्छ?",
+    "query": "अन्तरिम आदेश र कर्मचारी बढुवा विवाद",
     "top_k": 5,
     "use_hybrid": true
   }' | python -m json.tool
+```
+
+See also [examples/search_requests.sh](examples/search_requests.sh) and [scripts/run_demo.sh](scripts/run_demo.sh).
+
+---
+
+## HITL Review Queue CLI
+
+```bash
+# List queued documents
+PYTHONPATH=src python -m legal_rag.remediation.review list
+
+# Inspect errors & OCR text for a document
+PYTHONPATH=src python -m legal_rag.remediation.review show <doc_id>
+
+# Patch a field, revalidate, append to data/corrections.jsonl, and re-index that document
+PYTHONPATH=src python -m legal_rag.remediation.review resolve <doc_id> \
+  --field decision_date_bs --value "२०८१।०९।०४"
+```
+
+---
+
+## Project Structure & Output Locations
+
+```text
+├── Dockerfile / docker-compose.yml / requirements.txt / .env.example
+├── AGENTS.md                       # Coding-agent engineering policies
+├── ARCHITECTURE.md                 # Production monitoring, HITL, scaling & linking design
+├── prompts/                        # Versioned OCR, extraction & query-rewrite prompts + CHANGELOG.md
+├── docs/
+│   ├── ai-usage.md                 # Models used, token accounting, hand-verified changes
+│   └── ai-failures.md              # Real observed build failures & commit fixes
+├── data/
+│   ├── raw/                        # Downloaded NKP PDFs (102994.pdf, 104566.pdf) + manifest.json
+│   ├── ocr/<doc_id>/               # Per-page raw Gemini/Tesseract JSONs + full.txt
+│   ├── processed/<doc_id>.json     # Structured metadata, प्रकरण paragraphs, citations & chunks
+│   ├── review_queue/               # HITL items awaiting human patch
+│   ├── ingestion_error_log.json    # Real validation errors log
+│   ├── ingestion_error_log.demo.json # Fault-injection demonstration log
+│   ├── act_rule_links.json         # Act <-> Niyamawali links
+│   └── usage.json                  # Gemini API token & error telemetry
+├── src/legal_rag/                  # Application source package
+├── tests/                          # 28 pytest unit & smoke tests
+├── scripts/run_demo.sh
+└── examples/search_requests.sh
 ```
 
 ---
@@ -144,26 +245,12 @@ curl -sS -X POST http://localhost:8000/api/v1/verdicts/search \
 PYTHONPATH=src pytest -v
 ```
 
----
-
-## HITL Review Queue CLI
-
-```bash
-# List queued documents
-PYTHONPATH=src python -m legal_rag.remediation.review list
-
-# Inspect errors & OCR context for a document
-PYTHONPATH=src python -m legal_rag.remediation.review show <doc_id>
-
-# Patch a field, revalidate, append to corrections.jsonl, and re-index that document
-PYTHONPATH=src python -m legal_rag.remediation.review resolve <doc_id> \
-  --field decision_date_bs --value "२०८०।०५।१२"
-```
+All **28 unit & smoke tests** cover Devanagari normalization, Bikram Sambat calendar bounds, regex/monotonic `प्रकरण` parsing, LLM grounding verification, validation rules & injected faults, OCR fallback ladder & HITL patching, RRF math, BM25 pre-filtering, Act ↔ Niyamawali linking, and FastAPI endpoints.
 
 ---
 
 ## Known Limitations
-1. **NKP PDF Hosting & Issue Length:** Links on `nkp.gov.np/nkppdf` (`nkp.gov.np//publication/materials/*.pdf`) currently return HTTP 404 and resolve via `supremecourt.gov.np/publication/materials/*.pdf`, and NKP portals use an F5 WAF that rejects minimal non-browser `User-Agent` headers. Additionally, published PDFs are full monthly volumes (170–212 pages) with Kantipur/Preeti legacy-font mojibake in their text layer; `find_first_verdict_page()` skips the front-matter/TOC and `OCR_MAX_PAGES` bounds free-tier Gemini OCR per run.
-2. **Gemini API Key Required for Live OCR & Dense Indexing:** Without `GEMINI_API_KEY`, Gemini OCR (`L1–L3`) and Gemini embeddings are skipped, causing scanned/mojibake PDFs to fall through to Tesseract (`L4`) or the HITL quarantine queue (`L5`).
-3. **Embedding Dimension Coupling:** `HashMockEmbedder` (128-dim, for offline tests) and `gemini-embedding-001` use different vector dimensions; do not mix them in the same Qdrant collection.
 
+1. **NKP PDF Mirroring & Full-Volume Length:** Links on `nkp.gov.np/nkppdf` (`nkp.gov.np//publication/materials/*.pdf`) return HTTP 404 and resolve via `supremecourt.gov.np/publication/materials/*.pdf`, behind an F5 WAF requiring browser headers. Published PDFs are 172–196 page monthly volumes with Kantipur/Preeti legacy-font mojibake; `find_first_verdict_page()` skips front-matter/TOC and `OCR_MAX_PAGES` bounds free-tier OCR per run.
+2. **Free-Tier Daily Quota:** Google AI Studio free tier enforces 20 requests/day per model (`gemini-3.5-flash` / `gemini-3-flash-preview`), mitigated via OCR page caching and automatic fallback model rotation.
+3. **Embedding Dimension Coupling:** `HashMockEmbedder` (128-dim, used only in offline tests) and `gemini-embedding-001` (3072-dim) have different vector dimensions and must not share the same Qdrant collection.

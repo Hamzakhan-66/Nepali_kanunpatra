@@ -1,56 +1,56 @@
 {
-  "generated_at": "2026-11-27T08:32:55.239049+00:00",
+  "generated_at": "2026-11-27T14:40:58.088075+00:00",
   "summary": {
     "documents": 1,
     "errors": 8,
     "by_severity": {
-      "high": 5,
-      "medium": 3,
-      "low": 0
+      "high": 4,
+      "medium": 2,
+      "low": 2
     }
   },
   "errors": [
     {
-      "error_id": "4ed50bd0-b32a-459d-809c-de146f100a3b",
-      "doc_id": "nkp-sample000001-fault-demo",
+      "error_id": "f8536f1d-709e-4340-acc5-f13c02308139",
+      "doc_id": "nkp-85e4ebefc113-fault-demo",
       "rule_id": "OCR_RECITATION",
       "error_type": "ocr",
       "severity": "high",
-      "page": 1,
+      "page": 13,
       "fields": [
-        "pages[1].finish_reason"
+        "pages[13].finish_reason"
       ],
       "expected": "STOP",
       "found": "RECITATION",
-      "message": "Page 1 ended with non-normal finish_reason=RECITATION.",
+      "message": "Page 13 ended with non-normal finish_reason=RECITATION.",
       "remediation": {
         "action": "retry_L3_or_L4",
         "status": "pending"
       },
-      "detected_at": "2026-11-27T08:32:55.238694+00:00"
+      "detected_at": "2026-11-27T14:40:58.083284+00:00"
     },
     {
-      "error_id": "0532dc03-004f-45ff-b228-9d968b655cb2",
-      "doc_id": "nkp-sample000001-fault-demo",
+      "error_id": "74e9b834-abdb-4c86-bf1f-f527cde8deaf",
+      "doc_id": "nkp-85e4ebefc113-fault-demo",
       "rule_id": "OCR_EMPTY_PAGE",
       "error_type": "ocr",
       "severity": "high",
-      "page": 1,
+      "page": 13,
       "fields": [
-        "pages[1].text"
+        "pages[13].text"
       ],
       "expected": ">= 30 chars",
       "found": "0 chars",
-      "message": "Page 1 OCR output is blank or nearly empty.",
+      "message": "Page 13 OCR output is blank or nearly empty.",
       "remediation": {
         "action": "retry_next_ocr_level",
         "status": "pending"
       },
-      "detected_at": "2026-11-27T08:32:55.238726+00:00"
+      "detected_at": "2026-11-27T14:40:58.083303+00:00"
     },
     {
-      "error_id": "abbe1abe-802b-46c2-9a3a-e101417ab44d",
-      "doc_id": "nkp-sample000001-fault-demo",
+      "error_id": "a2fe9162-41ef-49e5-acc3-450ab98d463d",
+      "doc_id": "nkp-85e4ebefc113-fault-demo",
       "rule_id": "DATE_INVALID_BS",
       "error_type": "numeric",
       "severity": "high",
@@ -65,31 +65,30 @@
         "action": "reocr_header_strip_or_hitl",
         "status": "pending"
       },
-      "detected_at": "2026-11-27T08:32:55.238828+00:00"
+      "detected_at": "2026-11-27T14:40:58.085459+00:00"
     },
     {
-      "error_id": "e7be6158-75bc-4065-a17c-355a40671491",
-      "doc_id": "nkp-sample000001-fault-demo",
-      "rule_id": "BENCH_COUNT_MISMATCH",
-      "error_type": "metadata",
+      "error_id": "b307fd2f-2073-4c81-86da-6a59861caeb8",
+      "doc_id": "nkp-85e4ebefc113-fault-demo",
+      "rule_id": "CASE_NO_YEAR_MISMATCH",
+      "error_type": "numeric",
       "severity": "medium",
       "page": 1,
       "fields": [
-        "metadata.bench.judges",
-        "metadata.bench.bench_type"
+        "metadata.case_numbers[2]"
       ],
-      "expected": ">= 2 judges for संयुक्त इजलास",
-      "found": "1 judge(s)",
-      "message": "Bench type 'संयुक्त इजलास' expects >=2 judges, found 1.",
+      "expected": "case year <= 2080",
+      "found": "2081 in 081-WF-0012",
+      "message": "Case number year 2081 is later than decision year 2080.",
       "remediation": {
         "action": "queue_hitl",
         "status": "pending"
       },
-      "detected_at": "2026-11-27T08:32:55.238965+00:00"
+      "detected_at": "2026-11-27T14:40:58.085550+00:00"
     },
     {
-      "error_id": "3fe426fa-82ba-49d0-bcd8-bef7cca7973a",
-      "doc_id": "nkp-sample000001-fault-demo",
+      "error_id": "484c2cc7-396a-4d56-ba2e-41c3aaed7f73",
+      "doc_id": "nkp-85e4ebefc113-fault-demo",
       "rule_id": "FACTS_MISSING",
       "error_type": "structural",
       "severity": "high",
@@ -104,30 +103,11 @@
         "action": "rerun_section_parser",
         "status": "pending"
       },
-      "detected_at": "2026-11-27T08:32:55.238979+00:00"
+      "detected_at": "2026-11-27T14:40:58.088029+00:00"
     },
     {
-      "error_id": "afe88484-4981-4612-bc0c-ee251ef75a16",
-      "doc_id": "nkp-sample000001-fault-demo",
-      "rule_id": "HOLDING_MISSING",
-      "error_type": "structural",
-      "severity": "high",
-      "page": null,
-      "fields": [
-        "content.holding"
-      ],
-      "expected": ">= 80 chars in ठहर/holding section",
-      "found": "7 chars",
-      "message": "Holding section (ठहर/निर्णय) missing or too short.",
-      "remediation": {
-        "action": "rerun_section_parser",
-        "status": "pending"
-      },
-      "detected_at": "2026-11-27T08:32:55.238988+00:00"
-    },
-    {
-      "error_id": "661a13dc-228f-41f0-8b33-e7895a51ee2a",
-      "doc_id": "nkp-sample000001-fault-demo",
+      "error_id": "aa7c9592-d0d0-42ad-ac75-aeb9a374cf51",
+      "doc_id": "nkp-85e4ebefc113-fault-demo",
       "rule_id": "PARAGRAPH_GAP",
       "error_type": "structural",
       "severity": "medium",
@@ -142,27 +122,45 @@
         "action": "retry_L3_page",
         "status": "pending"
       },
-      "detected_at": "2026-11-27T08:32:55.239005+00:00"
+      "detected_at": "2026-11-27T14:40:58.088041+00:00"
     },
     {
-      "error_id": "00df5754-80d4-4593-9fa8-72b7e16de05b",
-      "doc_id": "nkp-sample000001-fault-demo",
-      "rule_id": "PAGE_COUNT_MISMATCH",
+      "error_id": "042a7694-5558-4171-873e-0f496d198331",
+      "doc_id": "nkp-85e4ebefc113-fault-demo",
+      "rule_id": "CITATION_UNPARSEABLE",
       "error_type": "structural",
-      "severity": "medium",
+      "severity": "low",
       "page": null,
       "fields": [
-        "extraction.pages",
-        "source.page_count"
+        "citations.rules[1]"
       ],
-      "expected": "3",
-      "found": "1",
-      "message": "OCR'd page count (1) != PDF page count (3).",
+      "expected": "rule name with rule_no",
+      "found": "सेवा ऐन तथा निजामती सेवा नियमावली",
+      "message": "Niyamawali 'सेवा ऐन तथा निजामती सेवा नियमावली' found without specific rule number.",
       "remediation": {
-        "action": "reprocess_pdf",
+        "action": "ignore_or_enrich",
         "status": "pending"
       },
-      "detected_at": "2026-11-27T08:32:55.239015+00:00"
+      "detected_at": "2026-11-27T14:40:58.088049+00:00"
+    },
+    {
+      "error_id": "8fbbca12-8c0d-4279-b6a6-e136d4960a3b",
+      "doc_id": "nkp-85e4ebefc113-fault-demo",
+      "rule_id": "CITATION_UNPARSEABLE",
+      "error_type": "structural",
+      "severity": "low",
+      "page": null,
+      "fields": [
+        "citations.rules[4]"
+      ],
+      "expected": "rule name with rule_no",
+      "found": "ऐन तथा नियमावली",
+      "message": "Niyamawali 'ऐन तथा नियमावली' found without specific rule number.",
+      "remediation": {
+        "action": "ignore_or_enrich",
+        "status": "pending"
+      },
+      "detected_at": "2026-11-27T14:40:58.088054+00:00"
     }
   ],
   "injected_faults": true,
