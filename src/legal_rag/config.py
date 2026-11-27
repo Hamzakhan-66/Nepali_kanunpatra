@@ -20,8 +20,10 @@ class Settings(BaseSettings):
     # Gemini API
     gemini_api_key: str = Field(default="", alias="GEMINI_API_KEY")
     gemini_model: str = Field(default="gemini-3.5-flash", alias="GEMINI_MODEL")
+    gemini_fast_model: str = Field(default="gemini-3.1-flash-lite", alias="GEMINI_FAST_MODEL")
     gemini_fallback_model: str = Field(default="gemini-3-flash-preview", alias="GEMINI_FALLBACK_MODEL")
     gemini_embed_model: str = Field(default="gemini-embedding-001", alias="GEMINI_EMBED_MODEL")
+    gemini_thinking_budget: int = Field(default=0, alias="GEMINI_THINKING_BUDGET")
     gemini_rpm: int = Field(default=8, alias="GEMINI_RPM")
     gemini_max_retries: int = Field(default=5, alias="GEMINI_MAX_RETRIES")
 

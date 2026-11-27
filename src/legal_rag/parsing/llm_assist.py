@@ -115,6 +115,8 @@ def fill_missing_metadata_with_llm(
             prompt=prompt,
             temperature=0.0,
             response_mime_type="application/json",
+            model=settings.gemini_fast_model,
+            kind="extract",
         )
         extracted = _extract_json_obj(resp.text)
     except Exception as exc:  # noqa: BLE001

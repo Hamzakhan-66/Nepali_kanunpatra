@@ -1,10 +1,10 @@
 {
-  "total_calls": 328,
-  "successful_calls": 69,
-  "failed_calls": 259,
-  "prompt_tokens": 64153,
-  "candidate_tokens": 31332,
-  "total_tokens": 174402,
+  "total_calls": 350,
+  "successful_calls": 89,
+  "failed_calls": 261,
+  "prompt_tokens": 67647,
+  "candidate_tokens": 33621,
+  "total_tokens": 180185,
   "by_model": {
     "gemini-3.8-flash": {
       "calls": 89,
@@ -25,25 +25,19 @@
       "total_tokens": 48993
     },
     "gemini-embedding-001": {
-      "calls": 29,
-      "prompt_tokens": 20812,
+      "calls": 39,
+      "prompt_tokens": 22139,
       "candidate_tokens": 0,
-      "total_tokens": 20812
+      "total_tokens": 22139
+    },
+    "gemini-3.1-flash-lite": {
+      "calls": 12,
+      "prompt_tokens": 2167,
+      "candidate_tokens": 2289,
+      "total_tokens": 4456
     }
   },
   "errors": [
-    {
-      "timestamp": "2026-11-27T17:50:35.356326+00:00",
-      "model": "gemini-3-flash-preview",
-      "operation": "generate_text",
-      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Q"
-    },
-    {
-      "timestamp": "2026-11-27T17:50:42.712197+00:00",
-      "model": "gemini-3.5-flash",
-      "operation": "generate_text",
-      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Q"
-    },
     {
       "timestamp": "2026-11-27T17:50:57.857361+00:00",
       "model": "gemini-3-flash-preview",
@@ -631,7 +625,19 @@
       "model": "gemini-3.5-flash",
       "operation": "generate_text",
       "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Q"
+    },
+    {
+      "timestamp": "2026-11-27T18:10:38.829769+00:00",
+      "model": "gemini-3.1-flash-lite",
+      "operation": "generate_text",
+      "error": "503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}"
+    },
+    {
+      "timestamp": "2026-11-27T18:11:43.788868+00:00",
+      "model": "gemini-3.1-flash-lite",
+      "operation": "generate_text",
+      "error": "504 DEADLINE_EXCEEDED. {'error': {'code': 504, 'message': 'Deadline expired before operation could complete.', 'status': 'DEADLINE_EXCEEDED'}}"
     }
   ],
-  "last_updated": "2026-11-27T18:04:35.223652+00:00"
+  "last_updated": "2026-11-27T18:12:55.261843+00:00"
 }

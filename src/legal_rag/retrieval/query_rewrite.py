@@ -93,6 +93,8 @@ def rewrite_query(
                 prompt=prompt,
                 temperature=0.0,
                 response_mime_type="application/json",
+                model=settings.gemini_fast_model,
+                kind="rewrite",
             )
             cleaned = re.sub(r"^```(?:json)?\s*|\s*```$", "", resp.text.strip(), flags=re.MULTILINE)
             parsed = json.loads(cleaned)

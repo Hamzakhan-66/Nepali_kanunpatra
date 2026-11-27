@@ -162,6 +162,36 @@ def _is_retryable_exception(exc: Exception) -> bool:
     return any(m in msg for m in retry_markers)
 
 
+def gen_config(
+    kind: str = "default",
+    thinking_budget: int = 0,
+    temperature: float = 0.0,
+    safety_settings: Optional[List[types.SafetySetting]] = None,
+    response_mime_type: Optional[str] = None,
+) -> types.GenerateContentConfig:
+    """Build tight GenerateContentConfig with thinking disabled by default."""
+    cfg: Dict[str, Any] = {
+        "temperature": temperature,
+        "thinking_config": types.ThinkingConfig(thinking_budget=thinking_budget),
+    }
+    if kind == "ocr":
+        cfg["max_output_tokens"] = 8192
+    elif kind == "rewrite":
+        cfg["max_output_tokens"] = 300
+        cfg["response_mime_type"] = response_mime_type or "application/json"
+    elif kind == "extract":
+        cfg["max_output_tokens"] = 2048
+        cfg["response_mime_type"] = response_mime_type or "application/json"
+    elif kind == "chat":
+        cfg["max_output_tokens"] = 1024
+
+    if response_mime_type and "response_mime_type" not in cfg:
+        cfg["response_mime_type"] = response_mime_type
+    if safety_settings is not None:
+        cfg["safety_settings"] = safety_settings
+    return types.GenerateContentConfig(**cfg)
+
+
 class GeminiClient:
     """Wrapper over google-genai with rate limiting, retries, and usage tracking."""
 
@@ -266,6 +296,7 @@ class GeminiClient:
         temperature: float = 0.0,
         relax_safety: bool = False,
         model: Optional[str] = None,
+        kind: str = "ocr",
     ) -> GeminiResponse:
         """Send a single image + prompt to Gemini VLM."""
         model_name = model or self.settings.gemini_model
@@ -292,7 +323,9 @@ class GeminiClient:
                 ),
             ]
 
-        config = types.GenerateContentConfig(
+        config = gen_config(
+            kind=kind,
+            thinking_budget=self.settings.gemini_thinking_budget,
             temperature=temperature,
             safety_settings=safety_settings,
         )
@@ -343,15 +376,18 @@ class GeminiClient:
         temperature: float = 0.0,
         response_mime_type: Optional[str] = None,
         model: Optional[str] = None,
+        kind: str = "default",
     ) -> GeminiResponse:
         """Send a text-only prompt to Gemini."""
         model_name = model or self.settings.gemini_model
         client = self._get_client()
 
-        config_kwargs: Dict[str, Any] = {"temperature": temperature}
-        if response_mime_type:
-            config_kwargs["response_mime_type"] = response_mime_type
-        config = types.GenerateContentConfig(**config_kwargs)
+        config = gen_config(
+            kind=kind,
+            thinking_budget=self.settings.gemini_thinking_budget,
+            temperature=temperature,
+            response_mime_type=response_mime_type,
+        )
 
         def _call(target_model: str):
             return client.models.generate_content(
