@@ -45,6 +45,7 @@ class Settings(BaseSettings):
 
     # OCR & Parsing
     ocr_dpi: int = Field(default=220, alias="OCR_DPI")
+    ocr_max_pages: int = Field(default=8, alias="OCR_MAX_PAGES")
     ocr_min_devanagari_ratio: float = Field(default=0.45, alias="OCR_MIN_DEVANAGARI_RATIO")
     ocr_min_text_layer_devanagari: float = Field(default=0.55, alias="OCR_MIN_TEXT_LAYER_DEVANAGARI")
     ocr_max_attempts_per_step: int = Field(default=2, alias="OCR_MAX_ATTEMPTS_PER_STEP")

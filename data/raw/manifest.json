@@ -1,0 +1,21 @@
+{
+  "updated_at": "2026-11-27T08:33:00.147524+00:00",
+  "documents": [
+    {
+      "doc_id": "nkp-b3d34f8cc343",
+      "source_url": "https://supremecourt.gov.np/publication/materials/102994.pdf",
+      "pdf_path": "data/raw/102994.pdf",
+      "downloaded_at": "2026-11-27T08:28:31.896569+00:00",
+      "sha256": "b3d34f8cc343d5e1353a3edf0ccf9d25b54d643e3f0f6400d1766fd0e243bd10",
+      "page_count": 196
+    },
+    {
+      "doc_id": "nkp-85e4ebefc113",
+      "source_url": "https://supremecourt.gov.np/publication/materials/104566.pdf",
+      "pdf_path": "data/raw/104566.pdf",
+      "downloaded_at": "2026-11-27T08:28:57.207741+00:00",
+      "sha256": "85e4ebefc11384d33ea5429174807ee0d2ff73b7da81913d7e909e939e4f18df",
+      "page_count": 172
+    }
+  ]
+}
