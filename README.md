@@ -48,7 +48,7 @@ Copy `.env.example` to `.env` and fill in your key:
 | Variable | Default | Description |
 |---|---|---|
 | `GEMINI_API_KEY` | *(required for live OCR/embed)* | Google AI Studio API key |
-| `GEMINI_MODEL` | `gemini-3.8-flash` | Gemini VLM/LLM model name |
+| `GEMINI_MODEL` | `gemini-3.5-flash` | Gemini VLM/LLM model name |
 | `GEMINI_EMBED_MODEL` | `gemini-embedding-001` | Gemini multilingual embedding model |
 | `GEMINI_RPM` | `8` | Free-tier requests-per-minute cap |
 | `OCR_MAX_PAGES` | `8` | Max pages per PDF per run (`0` = all pages; full NKP issues are 170–212 pages) |

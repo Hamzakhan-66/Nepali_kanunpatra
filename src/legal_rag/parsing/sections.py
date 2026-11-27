@@ -9,20 +9,20 @@ from typing import Dict, List, Optional, Tuple
 from legal_rag.extraction.normalize import devanagari_to_ascii_digits, normalize_text
 
 FACTS_HEADING_RE = re.compile(
-    r"^\s*(?:मुद्दाको\s+संक्षिप्त\s+तथ्य|संक्षिप्त\s+तथ्य|तथ्य)\s*[:ः\-।]?\s*$",
+    r"^\s*\*{0,2}(?:मुद्दाको\s+संक्षिप्त\s+तथ्य|संक्षिप्त\s+तथ्य|तथ्य\s+खण्ड|तथ्य)\*{0,2}\s*[:ः\-।]?\s*$",
     re.MULTILINE,
 )
 HOLDING_HEADING_RE = re.compile(
-    r"^\s*(?:अदालतको\s+ठहर|ठहर\s+खण्ड|ठहर|निर्णय|फैसला|आदेश)\s*[:ः\-।]?\s*$",
+    r"^\s*\*{0,2}(?:अदालतको\s+ठहर|ठहर\s+खण्ड|आदेश\s+खण्ड|ठहर|निर्णय|फैसला|आदेश)\*{0,2}\s*[:ः\-।]?\s*$",
     re.MULTILINE,
 )
 
 # Inline heading fallbacks when heading is followed by text on the same line
 FACTS_INLINE_RE = re.compile(
-    r"(?:^|\n)\s*(?:मुद्दाको\s+संक्षिप्त\s+तथ्य|संक्षिप्त\s+तथ्य|तथ्य)\s*[:ः\-]\s*",
+    r"(?:^|\n)\s*\*{0,2}(?:मुद्दाको\s+संक्षिप्त\s+तथ्य|संक्षिप्त\s+तथ्य|तथ्य\s+खण्ड|तथ्य)\*{0,2}\s*[:ः\-]\s*",
 )
 HOLDING_INLINE_RE = re.compile(
-    r"(?:^|\n)\s*(?:अदालतको\s+ठहर|ठहर|निर्णय|फैसला)\s*[:ः\-]\s*",
+    r"(?:^|\n)\s*\*{0,2}(?:अदालतको\s+ठहर|ठहर\s+खण्ड|आदेश\s+खण्ड|ठहर|निर्णय|फैसला)\*{0,2}\s*[:ः\-]\s*",
 )
 
 # Numbered paragraph (प्रकरण) marker at start of line: e.g., "१. ", "12) ", "प्रकरण ३."
@@ -61,19 +61,34 @@ def split_facts_and_holding(full_text: str) -> Tuple[str, str]:
         return "", ""
 
     facts_match = FACTS_HEADING_RE.search(clean) or FACTS_INLINE_RE.search(clean)
-    holding_match = HOLDING_HEADING_RE.search(clean) or HOLDING_INLINE_RE.search(clean)
+    # Search for holding heading AFTER facts_match when facts_match exists (NKP puts "फैसला" before "तथ्य खण्ड")
+    search_start = facts_match.end() if facts_match else 0
+    holding_match = (
+        HOLDING_HEADING_RE.search(clean, pos=search_start)
+        or HOLDING_INLINE_RE.search(clean, pos=search_start)
+    )
 
     facts_text = ""
     holding_text = ""
 
-    if facts_match and holding_match and facts_match.start() < holding_match.start():
+    if facts_match and holding_match:
         facts_text = clean[facts_match.end() : holding_match.start()].strip()
         holding_text = clean[holding_match.end() :].strip()
+    elif facts_match:
+        # Look for numbered प्रकरण (1. / १.) after facts heading as start of holding
+        first_para_after = re.search(
+            r"(?:^|\n)\s*(?:प्रकरण\s*)?[१1]\s*[\.\)।\)]\s+",
+            clean[facts_match.end() :],
+        )
+        if first_para_after:
+            split_at = facts_match.end() + first_para_after.start()
+            facts_text = clean[facts_match.end() : split_at].strip()
+            holding_text = clean[split_at:].strip()
+        else:
+            facts_text = clean[facts_match.end() :].strip()
     elif holding_match:
         facts_text = clean[: holding_match.start()].strip()
         holding_text = clean[holding_match.end() :].strip()
-    elif facts_match:
-        facts_text = clean[facts_match.end() :].strip()
     else:
         # Heuristic fallback: locate first numbered प्रकरण as holding start
         first_para = re.search(r"(?:^|\n)\s*[०-९0-9]{1,2}\s*[\.\)।]\s+", clean)

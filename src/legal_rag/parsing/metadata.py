@@ -23,7 +23,7 @@ CASE_NUMBER_PATTERNS: List[Tuple[str, re.Pattern[str]]] = [
     (
         "standard_nkp_code",
         re.compile(
-            r"\b([०-९0-9]{3}\s*[-–/]\s*(?:WO|WS|WC|CR|CI|AP|RE|FN|NF|MS|WR|CF|RB|CS)\s*[-–/]\s*[०-९0-9]{2,6})\b",
+            r"\b([०-९0-9]{3}\s*[-–/]\s*[A-Za-z]{1,4}\s*[-–/]\s*[०-९0-9]{2,6})\b",
             re.IGNORECASE,
         ),
     ),
@@ -208,7 +208,7 @@ def extract_metadata_regex(
 
     judges: List[str] = []
     judge_pat = re.compile(
-        r"(?:माननीय\s*(?:प्रधान\s*)?न्यायाधीश|मा\.?\s*न्या\.?|न्यायाधीश)\s*(?:श्री\s*)?([^\n।]{3,80})"
+        r"(?:सम्माननीय\s*प्रधान\s*न्यायाधीश|माननीय\s*(?:प्रधान\s*)?न्यायाधीश|मा\.?\s*न्या\.?|न्यायाधीश(?!हरू))\s*(?:श्री\s*)?([^\n।:]{3,80})"
     )
     for m in judge_pat.finditer(header_text):
         frag = m.group(1).strip(" :-।,")

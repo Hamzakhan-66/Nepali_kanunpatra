@@ -41,3 +41,11 @@ Every entry below records a genuine defect or mismatch observed while building a
 - **What the model produced:** Filtered results with `if float(score) > 0.0`. On small 2-document corpora where every document contains the query tokens (`df == N`), `rank_bm25.BM25Okapi` produces negative IDF values and negative scores, dropping every matching chunk.
 - **How it was detected:** `pytest` failure in `tests/test_rrf.py::test_bm25_filters_before_scoring` (`assert 0 == 1`).
 - **Fix (Commit `23257fa`):** Kept chunks with non-zero query-token overlap and applied a positive overlap fallback score (`overlap * 0.01`) whenever raw `BM25Okapi` score `<= 0.0`.
+
+---
+
+### 6. Gemini VLM Markdown Headings (`**ठहर खण्ड**`) & Daily Free-Tier Quota Retries
+- **File / Location:** `src/legal_rag/parsing/sections.py` (`HOLDING_HEADING_RE`, `split_facts_and_holding`) & `src/legal_rag/gemini_client.py` (`_is_retryable_exception`, fallback model rotation)
+- **What the model produced:** Two runtime issues surfaced on live NKP PDFs: (a) `gemini-3.5-flash` returned `**ठहर खण्ड**` and `**आदेश खण्ड**` wrapped in Markdown bold asterisks (`**`), causing `HOLDING_MISSING` on `nkp-b3d34f8cc343` despite 10 extracted `प्रकरण` paragraphs; (b) `429 RESOURCE_EXHAUSTED` with `GenerateRequestsPerDayPerProjectPerModel-FreeTier` (`limit: 20`) triggered 5 exponential-backoff retries per page instead of failing fast.
+- **How it was detected:** Live pipeline run on `102994.pdf` (`confidence=0.750`, `HOLDING_MISSING`) and `104566.pdf` (`429` retry loops in `task-317.log`).
+- **Fix:** Added `\*{0,2}` and `आदेश खण्ड` to `HOLDING_HEADING_RE`, added `तथ्य\s+खण्ड` handling, excluded `\u0964` danda from `ACT_RE`/`RULE_RE` in `citations.py`, added OCR page cache reuse (`_load_cached_page_ocr`), and added fast-fail on daily quota (`_is_daily_quota_error`) with automatic rotation to `GEMINI_FALLBACK_MODEL`.

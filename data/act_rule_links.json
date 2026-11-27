@@ -49,6 +49,26 @@
       "score": 0.98,
       "evidence_span": "जग्गा प्राप्ति ऐन, २०३४ को दफा ४२",
       "status": "confirmed"
+    },
+    {
+      "act_id": "doc-act-9",
+      "act_title": "निजामती सेवा ऐन, २०४९",
+      "rules_id": "doc-rule-7",
+      "rules_title": "सेवा ऐन तथा निजामती सेवा नियमावली",
+      "method": "fuzzy_char_tfidf",
+      "score": 0.8331,
+      "evidence_span": "base_sim(निजामती सेवा <-> सेवा तथा निजामती सेवा)=0.83",
+      "status": "confirmed"
+    },
+    {
+      "act_id": "doc-act-9",
+      "act_title": "निजामती सेवा ऐन, २०४९",
+      "rules_id": "doc-rule-11",
+      "rules_title": "निजामती सेवा नियमावली",
+      "method": "exact_normalized_base",
+      "score": 0.95,
+      "evidence_span": "निजामती सेवा ऐन, २०४९ <-> निजामती सेवा नियमावली",
+      "status": "confirmed"
     }
   ]
 }

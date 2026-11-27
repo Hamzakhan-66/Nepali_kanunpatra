@@ -148,6 +148,30 @@ def _save_raw_attempt(
     )
 
 
+def _load_cached_page_ocr(doc_ocr_dir: Path, page_num: int) -> Optional[PageOCRResult]:
+    """Reuse an already-successful cached OCR response to conserve free-tier quota."""
+    for level in ("L1", "L2", "L3", "TEXT_LAYER"):
+        p = doc_ocr_dir / f"page_{page_num}.{level}.json"
+        if not p.exists():
+            continue
+        try:
+            data = json.loads(p.read_text(encoding="utf-8"))
+            if not data.get("failed", True) and (data.get("text") or "").strip():
+                txt = normalize_text(data["text"])
+                return PageOCRResult(
+                    doc_id=doc_ocr_dir.name,
+                    page_num=page_num,
+                    level_used=level,
+                    text=txt,
+                    finish_reason=str(data.get("finish_reason", "STOP")),
+                    devanagari_ratio=devanagari_ratio(txt),
+                    needs_review=False,
+                )
+        except (json.JSONDecodeError, OSError):
+            continue
+    return None
+
+
 def ocr_page_with_ladder(
     asset: PageAsset,
     gemini: GeminiClient,
@@ -158,6 +182,11 @@ def ocr_page_with_ladder(
     settings = settings or get_settings()
     doc_ocr_dir = settings.ocr_dir / asset.doc_id
     image_path = Path(asset.image_path)
+
+    cached = _load_cached_page_ocr(doc_ocr_dir, asset.page_num)
+    if cached is not None:
+        logger.info("Reusing cached %s OCR for %s page %d", cached.level_used, asset.doc_id, asset.page_num)
+        return cached
 
     # Estimate minimum expected characters if a usable text layer exists
     expected_min = 40

@@ -4,54 +4,127 @@
     "url": "https://supremecourt.gov.np/publication/materials/102994.pdf",
     "pdf_path": "data/raw/102994.pdf",
     "sha256": "b3d34f8cc343d5e1353a3edf0ccf9d25b54d643e3f0f6400d1766fd0e243bd10",
-    "page_count": 4
+    "page_count": 6
   },
   "metadata": {
-    "case_type": null,
-    "case_numbers": [],
-    "decision_date_bs": null,
-    "year_bs": null,
-    "bench": {
-      "judges": [],
-      "bench_type": null
+    "case_type": "अंश चलन",
+    "case_numbers": [
+      {
+        "raw": "११५२१",
+        "norm": "11521"
+      },
+      {
+        "raw": "६०५४",
+        "norm": "6054"
+      },
+      {
+        "raw": "०८०-NF-००१३",
+        "norm": "080-NF-0013"
+      }
+    ],
+    "decision_date_bs": {
+      "raw": "२०८१।०९।०४",
+      "year": 2081,
+      "month": 9,
+      "day": 4,
+      "norm": "2081-09-04"
     },
-    "court": null
+    "year_bs": "2081",
+    "bench": {
+      "judges": [
+        "कुमार रेग्मी",
+        "शारङ्गा सुवेदी",
+        "बालकृष्ण ढकाल",
+        "चण्डीराज ढकाल"
+      ],
+      "bench_type": "पूर्ण इजलास"
+    },
+    "court": "सर्वोच्च अदालत"
   },
   "litigants": {
-    "plaintiff_applicant": [],
-    "defendant_respondent": []
+    "plaintiff_applicant": [
+      "मोरङ जिल्ला",
+      "मृगोलिया स्थायी ठेगाना भई हाल भक्तपुर जिल्ला",
+      "छालिङ गाउँ विकास समिति",
+      "वडा नम्बर ५",
+      "खरीपाटी बस्ने पति चुडाबहादुर श्रेष्ठ परलोक भई निजको हकमा मुद्दा सकार गरी आफ्नो हकमा समेत निजको पत्नी ऐजन बस्ने चेतना लोकसम",
+      "भक्तपुर जिल्ला",
+      "वडा नम्बर ५ को हाल परिवर्तित चाँगुनारायण बस्ने शान्ती चौधरी"
+    ],
+    "defendant_respondent": [
+      "मोरङ जिल्ला",
+      "मृगोलिया स्थायी ठेगाना भई हाल भक्तपुर जिल्ला",
+      "छालिङ गाउँ विकास समिति",
+      "वडा नम्बर ५",
+      "खरीपाटी बस्ने पति चुडाबहादुर श्रेष्ठ परलोक भई निजको हकमा मुद्दा सकार गरी आफ्नो हकमा समेत निजको पत्नी ऐजन बस्ने चेतना लोकसम"
+    ]
   },
   "content": {
     "facts": "",
-    "holding": "srareat «= wear, «=. epufercte,\n\nWourewe BARS saya of\nwT Ot TEMAS Gr IERT Foca\nWater Serer, aot Suicihtt Tm Wea Hero (consent paper)\narate mararefter aft Dare wt AT fererftet Wel RET SAE HATTT,\nare sarareiter aft eee Gaet BUTTS HAT VA, 203 9 HT ETHT Yo\narerfer -arerefter aft arerepsor SepTeT awl SUS (2) Sl HE Maat\ntheratt fife : 206 Wo low mater ferectoor Tort | RTA cafenct\n0 0-NF-0093 BRA ALG HY SETS TSRTSATS\nanita & aR WAT GUT Taxer\nFel: ST ToT afer RAS Art Provey fers\n\nHATOTAT TeUT ef OAT ASA I\nwiden / ufearet : ARS fee, ylferar (WRU 8)\n\ncarat STAT AS slot AYR fore,\nwifers ans fe@re BAe, FST AR Y, GRE / Ufearcler athete : fler ake\n\nGRITS FEY Oe ASTASTR ATS RAH aftanes ait Saree Get, sit\nag Prot SHAT YET Mee ay STAT WIT FIX A. vt FA PAR HS\nSHAT GAT Patel Ol VT REY AAT caer far aftrast ait fake par\nSica FATT\nfxg weal / arate hare : fear aS siferercar att\nweaelf / aah : ang feted, wrfers ans fare GreRcTret SER Aa fear, srferacHTew\naft, ast AR 4 or stot GRafca att serfer ea ores, aff Geter yout &\nSMART SEY Meth ate ait ar agenler ve weal atet cael st\narrett ate\n\n\" face evet oft afeer < geser saeftsa ahr:\nfea faareat Sa, ear, seus wt B OT.T.2042, HSH ¢, PAG 048\narse ager at fears wef ta = ygcht cart aed, 2ou8\neat | fare TH afer & Test = WAM, 2034\n\nWAch OTT UH seprenrs There eeHy\nWUT CAH RT SAT | Bo TSA heel HF :-\n\n\" fread ot wate aft aa aria ararelter sf aS SHTA\naRear et wet weaver ont Aer HGR PICA ATCT\n\nwant afar 1 fart} aang\n\nAlet OHA UH, 2063, IMG\n\nOARS e Cea therer 4\n\na1 Yt oct sacl aecara 8s ofa we\n\nareig -ararelter ff aftiraedt sat\n\nHu vert aifrpacnt staat Sea shat\n\narte aararefter at BRA ora\n\nfoarte TH at oral sftact canst water AUTet\n\nAcchrei Ht ARTIS ATeT WIC\nBA HATATH GI SAAS HAA TH:\n\nOMASTAR tad: RET Gt st Set Fist\narecht citehear fears Teepr tot | STO Si\n\narate =ararefter sft Soar Wert Feet\n\nsreiser derkin faraq woaT Beare\n\nAAS ATTEN sit GOST AUST\n\nthere\nTAT. RST Yast : BI AererseHr\n\nfoede of THVHT T GRIT SUT set TAT\nFela FET STAR TN ferarerets Lee SISAATAT\nfaaehter or 2040 Gerd AAT flares Hy\narafty Brae fret 204 4lowlod AT Wa WHT\n\nGBH SHATAATS fer og lo812q AT Ager\n\nMeer peas Afehepl ASAT MATS ALERT\n\nThaCISUR FIA WANA VA, 2oW3 Bl HT\n\nat Geers AaTe PTAT ART Het AVATARS ET\n\n99(2) THT Gaeraetletel arate WTA Ay\nOT SHAT OY SA SET Wee Fever\nGT TL & SES AAV LCA G-\nqa avs\nfemal gsiserer FS ART oft\nBAGS | GET 2040 Get aschaprenl fer\n\nTTT Wee & | facefter cea sree safer\nGR} wat stereos SAT TARA ut\nGRR TRY Wega fare GRot ROS AAT\nSekrel Meat FSTISTR ASAT HAST\nforfene |\n\noiearet ufes SS BS RT Tot\n\nflares aS ufe-ociet aera eenfta seat\nat | froma faare equeet opts Axy eeret\noRae frat vsanarar facet ofa at\n\npfs afthergs Ta |\nare} sect atentar fears avant afta\nfafa over OF, fee art sare uRag aRMeT\n\nstadt a-cara sal ahale BRI Ufas Heat\n\nART UTAgaT AST foer et | GStaVieR Aer\n\nWey avaret fot afestens set BRT\n\nhat fears sept 4=T eer ovat & | He,\n\nart ara, Fae fea weafeste facet oferan\n\nafect flare Rat a Feng over OA | GT\n\nfeats Tel et | Srifeer Gt H-STST, ATACTA\n\nHMTet FSI ASAT hat felarES wepy ever\n\nfos | dt sac ucts sept ven at fect\n\noTeufes siget Yer Feuer Ser Ve AMT Siar OTST\n\nfauaftet Oca Ee Ses ANY Gar SATS\nfears Rt Rrearsqveat Fifer 20 § 0199123 AT\nATA TET UTGepT & NGA AOS IT OTS RAAT\n\nBl AAA SSRI! ater Galt sta AEN CT\nTROT FH |\nadt feat 2040 alert\n\nafeventer free wer aiftecit fesens ArT\n\nusdctarey fea flares avant et | a flarear\n\nplevat fife aaa wt ae Ae ww aM\n\nRe)\n\n3 OS FRA selerant flere are |\n\nert fae | feareufes at aeent et | ceerates\nSMSIERT Shay fears TET VSS | SPAY ferare\n\nART THT 2040 Brerpr agctearent\n\nTRL ATT TTS SIT er TT VF | STS ASAT\n\nfest feats Rat ast Ge fleet cea\n\naR APTer Ve AMT Sig OST et AAT\n\n99429 - ce HHA fA. ech alent\n\ngeet ater areft uftresr Gareter aay\ngpuz |\nat snedt dient ss x ofeardt\n\nOSH aT TT GT HAS AST HRT Vt Aes\nFOTAVGT RAT Aes seat GoRAT Tal\nTRIAY WS | SST Wea aS AAT Fos\n\nFSTIRIGR ASHT 2040 Urerel Arscheprat fe\nISAS flare wet et | uftardter 2069\n\nBeals Met RIT VSS | Poy fears Ayer\nast & OA Aa WT OT ASAT Seley\n\nCTSA har fears tReplet aretet Bet Fer ferent\n\nHop OH, Serer FSToAHT ¢ 0 ARRAN\n\nT Tele sign oeqed at AeA sERrel\narctan Graft crtcht SeATeey RT THT |\nwfearet astaerer 1S X ART\n\nufcarel ASTISIER ASer RT FAH |\nFeMeRR deal Set sara\n2048 GIcHT fret ayafes areftarg Arcrept\n\n2040 Oret arscla@rent fe fears TeHTer | AAT\n\nIPR Wace YSN TST\n\nGs We | Poet ot Sor wt fra\n\nfdas Awar at, sat dake shasta aria\n\nUf GSaeIER ARTH ASAT Please\n\nTet Grete WAST sitar airs wT fecafter\n\nBIG WT TWH set Froaret AGT TaAAcet\n\nTAT de Ral Race | ror aedt deka\n\nART afer Uifder Ageeent & AYRr MM leteteAyS\n\nASSERT flats RT OT ASAT FeRTHT\n\nWMSCUVSH) WAAR oP AAAs ash\nFe ser Por Asseexct cel Gage of\nFors uct etree Bt | fro ARY ufe-actt\nATT VEGT ASAT Seley Fehl WH, seTetett\n\nHecht A, aretercht s-ataeTHT Co AREAS\nDferaret Aa creme VST RT FATA |\n\nareal & ufcarel Gstaeree Swept fra\nASI Aa GRIT A A BA AT\n\nFATEH C0 AFIRTAT aT tlc ate et\nTROY TA |\n\nAY TSA ABST 202d Aer\nfaare erat Pit 2048 Bet He\n\neRavaplet fraser fearset ster ons wth RT\nfrre ates Farkis Ate fae | uferaret\nFSMSIR AS ofa, AeA cites Ular & ae\nXs alrethal Skt set THT aR sifar\n\n99 are eepnfereor sees Vt | hearer Aer PAR\n\nTale TR ATH VHP AT sit os AAA\n\noRoloc|42 AT A VAGRAT HRRA Scr\n\ngerret fees atdt GH AMET Tes ASAT\n\naroarst, area) rant act ae T\naf CRIS orHyRy fears Aveta\nBr | argcteprept fest FRY & onecit cleniferear\nfaate THT ST | 2044 TET Fes saat\n\nJeRret Be wHGR freer sterercrare Peter\nog GlOClo2 AT Mer haa |\n\nHecht WH, saUStel HAH 20, 24,\n22% 23 TERE al Hitarehat araerdt\n\nSIT Pile AR GRCR, | ARATCTAT\n\nIca APT RMT feaafteh GARTIST SteTeTT\n\nafivet ee | SHAS Bile SH SIRT\nGRARGT WT FST, SAAT, “sedi ar ufe,\n\nqreaart fades aet aaerdt art wy steer\ngex aval OF | arareth feare aH sa\n\nayy, ag aT feet, aleellewod ARORA art fe\n\nasapates Real ard arearar afer etter\n\nSFT | ARNT anfit rece gfe oT\n\naa eearg icant Aft w | FARIA\n\nPERERA ATA SS | MTA Aer AAT STAT ANT\n\nMelee ATLA Tat Heel Sat fa FT THAT\n\nAlet OHA UH, 2063, IMG\n\n4A off arent wleant arler aaaear\n\nOPT atet eect aletet stp Veet afer\n\nTeThS AR faa HA WANE USalerd Spy\n\noft {ATT SKARATAAHT SITET Te WATTS\n\nCFT | UT AACA SAT WATT area APT Ay\n\nProee Ufe-oett ef vat Preece moar ofe\n\nSTCRMT fA ASeHeplet GARGS ARTATATE\n\nTv! ete HIRT ATA ATR AST\n\nACM ALTA BR AH eel! Aelertet GA:\n\nRefear get ast GH TT dex TR} GH\n\nSree fA WF GIT AAT GT | TT STATA\n\naH feeet Hetettse AY 2RgIOCIOR\n\nat caer siegrept faut nye fotecit\n\nHT yet there fete efter wax EY ded\n\nHATA AM AMT SET A ATIC STSATTE ART\n\nAAT Het GARGS See UICC\n\narat erat aay there Tf ARITA RTHTRT AS\nAfequt gar seh Ew there Sedt met arate S\nare TROTS AAT sekerept areler ase\n\nFR 20&Clo¢10 9 AT Mal heat |\nUfearet FsiseeX HSct 23 ATE\n2009 AT MgeuwvsHr Wales VA\n\naac URSA Helen OTe WRT\nOARTACH |\n\nweet FSX Het 23 ST\n2009 HT His Majesty the King and Her\nMajesty the Queen, The Royal Palace of\n\nmM caval fades ae fa.ane. Rises Fer\nile fH HAAT Vo AMF 9888 AT aa\nurfeuenr letter of consent HT 4 Frafearens\nsttach vt Gates Rot wl | Sleerac Prt\neR aH wetermens ufsarcter sey\n\nThailand, Bangkok as eal AT \"my\nwriter wife Mrs. Shanti Chaudhary\" wt\n\nwt aReT OL | TAT, SHAT GTA wear\ndyufe seorsuapl cafhar arsar 4 fafeprens\n\nBeers Rat oRosaaAaa frotens sitacint\n\n+ Seeks TROT BL | BEN, faaetl Astaerex HS\n\nSUT SHAR PRA ERT fohete CIs GM ART\nTRICHY RH HAA HAT easy SAT\nfearofia eer werner aft Age ke,\n\n4 frafeeret star et vat warftrr agent\nsae 4 frafeenret sifsrareant Sacet AR\nser APT Ve APT sig UTSAUAT aTet aTat\n\nHele FSAGT 2OQ AR AAT TAA\n\nOT AMT Se RY AHL TARTS HeTeAT\n\nstared mata, 2ov¢ a AA vo TAKA\nmeaelf ferns aireates at safer arerafes Ger af\n\nUTesebt there MA ve afore Reereaercet\nUfcepet SET =U WIR OH, 2oRS Gl HT\n\nAA AHS GRE Sele UTCASTE\n\nATHY STAT |\n\n42 Hl SIH (9) Hl WIS (H) X () TAHT\nFer Seay ett aret erat Gy RTS AAA\n\nfeareqancl flares cat areal sraeerr,\n\ngerrat al aredt dletet ahae ae\n\nMSCUVSHT Wales GENT WY creaveny\nfora Tet Tet atrecht cite tet iter Fey SAAT\n\nSRTATAT OFF savant Piderrafecteat ARTIS |\nIAT TY AIBHT 0% C-RIE2IEO BH\n\nwax 3 WH letter of consent 41 wfearet\n\nqefdars FEM ST US SAARI Fer Ste AS\n\nFSS Ney Wet WA AH, AACATAT\nqurade wt frat ont area at\nWES ARIE wy Uarstal sa Xt TTT\n\not PREM WE AVHlet ST FersT Wee YET\noft arco Aver Sat SY FETA fesvepy\nAIR PRORAHTE FART CTT OTA",
+    "holding": "निर्णय नं. ११५२१\n\nसर्वोच्च अदालत, पूर्ण इजलास\nमाननीय न्यायाधीश श्री कुमार रेग्मी\nमाननीय न्यायाधीश श्री शारङ्गा सुवेदी\nमाननीय न्यायाधीश श्री बालकृष्ण ढकाल\nफैसला मिति : २०८१।०९।०४\n०८०-NF-००१३\n\nमुद्दाः अंश चलन\n\nपुनरावेदक / प्रतिवादी : मोरङ जिल्ला, मृगोलिया स्थायी ठेगाना भई हाल भक्तपुर जिल्ला, छालिङ गाउँ विकास समिति, वडा नम्बर ५, खरीपाटी बस्ने पति चुडाबहादुर श्रेष्ठ परलोक भई निजको हकमा मुद्दा सकार गरी आफ्नो हकमा समेत निजको पत्नी ऐजन बस्ने चेतना लोकसम\nविरुद्ध\nप्रत्यर्थी / वादी : भक्तपुर जिल्ला, छालिङ गाउँ विकास समिति, वडा नम्बर ५ को हाल परिवर्तित चाँगुनारायण बस्ने शान्ती चौधरी\n\n▪ विवाह हुनको लागि महिला र पुरूषका बिच विवाहको रीत, संस्कार, उत्सव गरी सामाजिक, पारिवारिक रूपमा विवाहको घोषणा भएको वा विवाह प्रकाशित हुनुपर्ने। विवाह गर्ने महिला र पुरूषले संयुक्त रूपमा एक अर्कालाई पति र पत्नीको रूपमा स्वीकार गरेको हुनुपर्ने।\n▪ लिखत जुन प्रयोजनको लागि तयार गरिएको हो सोही सन्दर्भका लागि मूल प्रमाण मानिने। बिरामी व्यक्तिलाई उपचारमा सहयोगी, शुभचिन्तक, सज्जनहरूले उपचारार्थ आवश्यक पर्ने भनी कुनै दस्ताबेजमा कुनै बेहोरा उल्लेख गरी सहमति कागज (consent paper) मा बिरामीले सही गरेको अवस्थाको प्रमाण, कागजलाई प्रमाण ऐन, २०३१ को दफा १० को उपदफा (२) को कानूनी प्रावधानको चक्षुले विश्लेषण गर्नुपर्ने। बिरामी व्यक्तिले संरक्षक नराखी गरेको कागजको बेहोरालाई शारीरिक र मानसिक रूपमा पूर्ण स्वस्थ व्यक्तिले गरेसरह मानी निजका विरूद्ध प्रमाणमा ग्रहण गर्नु न्यायोचित नहुने।\n(प्रकरण नं.९)\n\nपुनरावेदक / प्रतिवादीका तर्फबाट : विद्वान् वरिष्ठ अधिवक्ताहरू श्री श्यामप्रसाद खरेल, श्री प्रकाश बहादुर के.सी. र श्री रमन कुमार श्रेष्ठ तथा विद्वान् अधिवक्ता श्री शिरिष कुमार अमात्य\nप्रत्यर्थी / वादीका तर्फबाट : विद्वान् वरिष्ठ अधिवक्ता श्री सुन्दरलाल चौधरी तथा विद्वान् अधिवक्ताहरू श्री ज्योति देव पनेरू, श्री सन्तोष मुडभरी र श्री रमेश सापकोटा एवं प्रत्यर्थी वादी स्वयं श्री शान्ती चौधरी\nअवलम्बित नजिर :\n▪ ने.का.प.२०५२, अङ्क ८, नि.नं.६०५४\nसम्बद्ध कानून :\n▪ मुलुकी देवानी संहिता, २०७४\n▪ प्रमाण ऐन, २०३१\n\nसुरु तहमा फैसला गर्ने :-\nमाननीय न्यायाधीश श्री चण्डीराज ढकाल\nभक्तपुर जिल्ला अदालत\n\n१\n\nAlet OHA UH, 2063, IMG\n\nOARS e Cea therer 4\n\na1 Yt oct sacl aecara 8s ofa we\n\nareig -ararelter ff aftiraedt sat\n\nHu vert aifrpacnt staat Sea shat\n\narte aararefter at BRA ora\n\nfoarte TH at oral sftact canst water AUTet\n\nAcchrei Ht ARTIS ATeT WIC\nBA HATATH GI SAAS HAA TH:\n\nOMASTAR tad: RET Gt st Set Fist\narecht citehear fears Teepr tot | STO Si\n\narate =ararefter sft Soar Wert Feet\n\nsreiser derkin faraq woaT Beare\n\nAAS ATTEN sit GOST AUST\n\nthere\nTAT. RST Yast : BI AererseHr\n\nfoede of THVHT T GRIT SUT set TAT\nFela FET STAR TN ferarerets Lee SISAATAT\nfaaehter or 2040 Gerd AAT flares Hy\narafty Brae fret 204 4lowlod AT Wa WHT\n\nGBH SHATAATS fer og lo812q AT Ager\n\nMeer peas Afehepl ASAT MATS ALERT\n\nThaCISUR FIA WANA VA, 2oW3 Bl HT\n\nat Geers AaTe PTAT ART Het AVATARS ET\n\n99(2) THT Gaeraetletel arate WTA Ay\nOT SHAT OY SA SET Wee Fever\nGT TL & SES AAV LCA G-\nqa avs\nfemal gsiserer FS ART oft\nBAGS | GET 2040 Get aschaprenl fer\n\nTTT Wee & | facefter cea sree safer\nGR} wat stereos SAT TARA ut\nGRR TRY Wega fare GRot ROS AAT\nSekrel Meat FSTISTR ASAT HAST\nforfene |\n\noiearet ufes SS BS RT Tot\n\nflares aS ufe-ociet aera eenfta seat\nat | froma faare equeet opts Axy eeret\noRae frat vsanarar facet ofa at\n\npfs afthergs Ta |\nare} sect atentar fears avant afta\nfafa over OF, fee art sare uRag aRMeT\n\nstadt a-cara sal ahale BRI Ufas Heat\n\nART UTAgaT AST foer et | GStaVieR Aer\n\nWey avaret fot afestens set BRT\n\nhat fears sept 4=T eer ovat & | He,\n\nart ara, Fae fea weafeste facet oferan\n\nafect flare Rat a Feng over OA | GT\n\nfeats Tel et | Srifeer Gt H-STST, ATACTA\n\nHMTet FSI ASAT hat felarES wepy ever\n\nfos | dt sac ucts sept ven at fect\n\noTeufes siget Yer Feuer Ser Ve AMT Siar OTST\n\nfauaftet Oca Ee Ses ANY Gar SATS\nfears Rt Rrearsqveat Fifer 20 § 0199123 AT\nATA TET UTGepT & NGA AOS IT OTS RAAT\n\nBl AAA SSRI! ater Galt sta AEN CT\nTROT FH |\nadt feat 2040 alert\n\nafeventer free wer aiftecit fesens ArT\n\nusdctarey fea flares avant et | a flarear\n\nplevat fife aaa wt ae Ae ww aM\n\nRe)\n\n3 OS FRA selerant flere are |\n\nert fae | feareufes at aeent et | ceerates\nSMSIERT Shay fears TET VSS | SPAY ferare\n\nART THT 2040 Brerpr agctearent\n\nTRL ATT TTS SIT er TT VF | STS ASAT\n\nfest feats Rat ast Ge fleet cea\n\naR APTer Ve AMT Sig OST et AAT\n\n99429 - ce HHA fA. ech alent\n\ngeet ater areft uftresr Gareter aay\ngpuz |\nat snedt dient ss x ofeardt\n\nOSH aT TT GT HAS AST HRT Vt Aes\nFOTAVGT RAT Aes seat GoRAT Tal\nTRIAY WS | SST Wea aS AAT Fos\n\nFSTIRIGR ASHT 2040 Urerel Arscheprat fe\nISAS flare wet et | uftardter 2069\n\nBeals Met RIT VSS | Poy fears Ayer\nast & OA Aa WT OT ASAT Seley\n\nCTSA har fears tReplet aretet Bet Fer ferent\n\nHop OH, Serer FSToAHT ¢ 0 ARRAN\n\nT Tele sign oeqed at AeA sERrel\narctan Graft crtcht SeATeey RT THT |\nwfearet astaerer 1S X ART\n\nufcarel ASTISIER ASer RT FAH |\nFeMeRR deal Set sara\n2048 GIcHT fret ayafes areftarg Arcrept\n\n2040 Oret arscla@rent fe fears TeHTer | AAT\n\nIPR Wace YSN TST\n\nGs We | Poet ot Sor wt fra\n\nfdas Awar at, sat dake shasta aria\n\nUf GSaeIER ARTH ASAT Please\n\nTet Grete WAST sitar airs wT fecafter\n\nBIG WT TWH set Froaret AGT TaAAcet\n\nTAT de Ral Race | ror aedt deka\n\nART afer Uifder Ageeent & AYRr MM leteteAyS\n\nASSERT flats RT OT ASAT FeRTHT\n\nWMSCUVSH) WAAR oP AAAs ash\nFe ser Por Asseexct cel Gage of\nFors uct etree Bt | fro ARY ufe-actt\nATT VEGT ASAT Seley Fehl WH, seTetett\n\nHecht A, aretercht s-ataeTHT Co AREAS\nDferaret Aa creme VST RT FATA |\n\nareal & ufcarel Gstaeree Swept fra\nASI Aa GRIT A A BA AT\n\nFATEH C0 AFIRTAT aT tlc ate et\nTROY TA |\n\nAY TSA ABST 202d Aer\nfaare erat Pit 2048 Bet He\n\neRavaplet fraser fearset ster ons wth RT\nfrre ates Farkis Ate fae | uferaret\nFSMSIR AS ofa, AeA cites Ular & ae\nXs alrethal Skt set THT aR sifar\n\n99 are eepnfereor sees Vt | hearer Aer PAR\n\nTale TR ATH VHP AT sit os AAA\n\noRoloc|42 AT A VAGRAT HRRA Scr\n\ngerret fees atdt GH AMET Tes ASAT\n\naroarst, area) rant act ae T\naf CRIS orHyRy fears Aveta\nBr | argcteprept fest FRY & onecit cleniferear\nfaate THT ST | 2044 TET Fes saat\n\nJeRret Be wHGR freer sterercrare Peter\nog GlOClo2 AT Mer haa |\n\nHecht WH, saUStel HAH 20, 24,\n22% 23 TERE al Hitarehat araerdt\n\nSIT Pile AR GRCR, | ARATCTAT\n\nIca APT RMT feaafteh GARTIST SteTeTT\n\nafivet ee | SHAS Bile SH SIRT\nGRARGT WT FST, SAAT, “sedi ar ufe,\n\nqreaart fades aet aaerdt art wy steer\ngex aval OF | arareth feare aH sa\n\nayy, ag aT feet, aleellewod ARORA art fe\n\nasapates Real ard arearar afer etter\n\nSFT | ARNT anfit rece gfe oT\n\naa eearg icant Aft w | FARIA\n\nPERERA ATA SS | MTA Aer AAT STAT ANT\n\nMelee ATLA Tat Heel Sat fa FT THAT\n\nAlet OHA UH, 2063, IMG\n\n4A off arent wleant arler aaaear\n\nOPT atet eect aletet stp Veet afer\n\nTeThS AR faa HA WANE USalerd Spy\n\noft {ATT SKARATAAHT SITET Te WATTS\n\nCFT | UT AACA SAT WATT area APT Ay\n\nProee Ufe-oett ef vat Preece moar ofe\n\nSTCRMT fA ASeHeplet GARGS ARTATATE\n\nTv! ete HIRT ATA ATR AST\n\nACM ALTA BR AH eel! Aelertet GA:\n\nRefear get ast GH TT dex TR} GH\n\nSree fA WF GIT AAT GT | TT STATA\n\naH feeet Hetettse AY 2RgIOCIOR\n\nat caer siegrept faut nye fotecit\n\nHT yet there fete efter wax EY ded\n\nHATA AM AMT SET A ATIC STSATTE ART\n\nAAT Het GARGS See UICC\n\narat erat aay there Tf ARITA RTHTRT AS\nAfequt gar seh Ew there Sedt met arate S\nare TROTS AAT sekerept areler ase\n\nFR 20&Clo¢10 9 AT Mal heat |\nUfearet FsiseeX HSct 23 ATE\n2009 AT MgeuwvsHr Wales VA\n\naac URSA Helen OTe WRT\nOARTACH |\n\nweet FSX Het 23 ST\n2009 HT His Majesty the King and Her\nMajesty the Queen, The Royal Palace of\n\nmM caval fades ae fa.ane. Rises Fer\nile fH HAAT Vo AMF 9888 AT aa\nurfeuenr letter of consent HT 4 Frafearens\nsttach vt Gates Rot wl | Sleerac Prt\neR aH wetermens ufsarcter sey\n\nThailand, Bangkok as eal AT \"my\nwriter wife Mrs. Shanti Chaudhary\" wt\n\nwt aReT OL | TAT, SHAT GTA wear\ndyufe seorsuapl cafhar arsar 4 fafeprens\n\nBeers Rat oRosaaAaa frotens sitacint\n\n+ Seeks TROT BL | BEN, faaetl Astaerex HS\n\nSUT SHAR PRA ERT fohete CIs GM ART\nTRICHY RH HAA HAT easy SAT\nfearofia eer werner aft Age ke,\n\n4 frafeeret star et vat warftrr agent\nsae 4 frafeenret sifsrareant Sacet AR\nser APT Ve APT sig UTSAUAT aTet aTat\n\nHele FSAGT 2OQ AR AAT TAA\n\nOT AMT Se RY AHL TARTS HeTeAT\n\nstared mata, 2ov¢ a AA vo TAKA\nmeaelf ferns aireates at safer arerafes Ger af\n\nUTesebt there MA ve afore Reereaercet\nUfcepet SET =U WIR OH, 2oRS Gl HT\n\nAA AHS GRE Sele UTCASTE\n\nATHY STAT |\n\n42 Hl SIH (9) Hl WIS (H) X () TAHT\nFer Seay ett aret erat Gy RTS AAA\n\nfeareqancl flares cat areal sraeerr,\n\ngerrat al aredt dletet ahae ae\n\nMSCUVSHT Wales GENT WY creaveny\nfora Tet Tet atrecht cite tet iter Fey SAAT\n\nSRTATAT OFF savant Piderrafecteat ARTIS |\nIAT TY AIBHT 0% C-RIE2IEO BH\n\nwax 3 WH letter of consent 41 wfearet\n\nqefdars FEM ST US SAARI Fer Ste AS\n\nFSS Ney Wet WA AH, AACATAT\nqurade wt frat ont area at\nWES ARIE wy Uarstal sa Xt TTT\n\not PREM WE AVHlet ST FersT Wee YET\noft arco Aver Sat SY FETA fesvepy\nAIR PRORAHTE FART CTT OTA\n\n99429 - ce HHA fA. ech alent\n\nTACHA =A WAR VF, Joe Hl HT 42\n\nICANT Bleethad sat Bea Fret Presa\n\nSr SUSHT (4) Dr US (H) X (B) Hl AAMT\n\nVQ GUPAETS AR SMA ATS Apt vp\n\nweal eer Ueda Yer celeng e Pew\n\nAPT aret eect atertet sigt Bears fest TST\n\nWer aReval & TAA Be serercate Fafa\n2099102123 AT AVY ST |\n\nOfcraret UST Sc CUT\nsioanke tarda STAT 23 SPIE 20049\nAT His Majesty the King and Her Majesty\n\nthe Queen, The Royal Palace of Thailand,\n\nSES TRAIT BA SeToTAH) GAH SHARC\nff QoColoWl23 AT AAI thee |\nase seal stadt oR\nTa fuatt afta alenteng FSTASTER Swe\nger? qewe nPop Sores va See\nfet aR} Sach Soteietae AeEpt thee HAUT\n\nBangkok os cal Waa Geter wal x\n“my writer wife Mrs. Shanti Chaudhary” wt\n\nWF, 2039 H SH 3, 8 U48 fla VHT.\n2048, ASH & AA. CCvy, YB Vvg x\n\nSeeks TRE, VRE, Fite rave exferger\n\nALY. 2042 ASH ¢, FA. Go4¥, YB I\n\naidlpt 3raict fia B.R. Singh A wet\narraers ate terror Fite Fe AAT 9 ¢\nAMFST 93.88 FTAA ARTA letter of consent\nAT ASTIN Arch aeterS SATA Shh tT\n\naT oferta ret Reeraeat aS TeEpT Sar\n“UE WIR OA, 2003 Hl SH 19 Hl GIST\n2 Ht () & (SB) aan Aaeht cath Hrefaper\nfea, JoWL BY HT 222 Bl SIGHT (2) HT\n\nGENT RAT FG fra VA Fratet VSS\n\nCUS (H) X (GF) THT eT Rata ART AT\n\nTRat; at feracat Rat adherens ufeart\n\naTet aret FUT RY ER HGR feel seater\n\nFSsRIgR ASet Fo H, seater Fralaecepr\n\nTAT Ace GARISH SSTetet UTeAaTS AVET\n\nCO FARE Teel SAAT SIT GelSrT\n\nthao dex TRoS TAA selerent ufsaret\n\nBST TA SPRAIN RT SAS PY ALT; AT\n\nTo HHAAG! Thse BH starts ssqay WT\n\nafar Fifer 204 glovlog AT wfsez arforsr\ndh, TA AAT Ga Gel FraVerex\n\nAVES GARIeeHy fare |\naera weaelf adler fracaaeztenr\n\nSet BA seule seersvenl cael AAT\n\nFS AKT Yoyo Bernt wgclnrpt\n\n“di dieters veers mal was aedt\n\nfet fdas vat AST STIRAT Wega ster\n\nvoit alert & oferaret gsrseree 38 feast\n\nUeM Yel CAR Real care | ae A atelet\n\ncTeT ATR SH AHH CRS aTeh att ATER\n\nRat Aes a aM afer Say sie\n\n@ Al 40 49\n\nfaa Sacer A Bi APH Vay APT BTsT\n\nYel GER ARHMT Pf 204208io3 Gy\n\nones eheer, ae cil GH Akad Sex RT\n\nSh Fer afore caw | at arctet ufcraret\n\nAHR Ree Sever aaHt Fler 20g G10C102 wT\n\nASMBIER ASST fare Rept SRI fare catfepr\n\neel ee IT ANT Teepe GARI StcTeTA\nretse fee 2oRClocio4 AT AUT thei\nfaotent aeRer Sect ws fhe ur arfeiecit\n\nTATOO BA Ueept SRI | Ut avetet Pfer\n204Aloclo® AT weal ferret efavntar\nSh TEM Gaara Ved Peper caferept\n\nfeseng AMT wfevet fife arat aRt aeercit\n\nATT MTT alee AT Seeks Ay at areter\n\nAlet OHA UH, 2063, IMG\n\nUfet AAT BSISIER ASH AM Socks Al\n\ncaer aefdare X Met sgrordt Yer afersat\n\naReer | cer oRTAT Wepre SecRaTaTAT\n\nATRIA Qo4o Ger asctnrat fer wferaret\n\nat adler ares carrersene these fears yw\n\nSSR SAT fears AH AH Tele ATS\n\nOfy Stet Veet Sfeerrent SAT set street SSRT\n\nHer Avl OfF ew | orice afar fears BA\n\nBeers WW straxarat fear eRaew | wfsart\n\nX fears aver off et ages war aretet\n\nASM Ae ap Pilewst sora\n\nReet HT Aer SIA BF | 23 STE 2004\n\nURC Year St aret anedt deters creat\n\nA MscUUSGT WARNS VN AT\n\nfasta “ARO” geaste Users TRUaT\n\ncaval Faces Get Yo AFAR 9888 AT GIR\n\nSRIHS | MSc USHT Wales cial Ta\n\nTIRVaT letter of consent Tet et aeNter\n\nX adler fF B.R. Singh as crftauent WSS\n\namthet Gar ony faertt as fafeeed ataeerat\n\nalfeer Fecht 04, state arclaeceot FEctet\n\nVHT MCAS FSTASTGR ASAS ATGUT ARTVT\n\n9 Fac Graal WaaraH Veanl CRIKS | BT\n\n&1 | Ufcarel Geiser ASet SA TAAAT\n\nRefer wet steretetal ae soretRTaTe Pte\n\nBh SMAI Ar Belomens wart\n\nJouglosi2q Ar vel theca VAT tH,\n\nav qf Gl Grenada FeRres SHR Tay\n\n2039 Gl SH 3 48; Fahl Hy, seater\nTHATCH 00 FIL TA. BT.T, 2042, HSH C,\nPLA. §048 TAT A.GTLG, 208, sw &, FLA.\nC684 aT UfcoTed Rrarraet oferepet Serer\n\nATCT GB | Hite Wea Ueny APY STAT VAT\ncafarhs tke sans Sct SHAT GAT\nGeer seats gewrsrl eaferet ary eect\naeERT Seeks Rep S| UicraTat PSTaSIER HS\n\naE Cas =A WAR VA, 2003 BIH 149\n\nVU HHS HS AAT 2048 FX 92 AT\n\nHr SUSHT (2) HT BUS (B) HT seaeer ISAM\nVeal SRINT MR Ta FETA GAR eprey Sr PAte\n\nfoarte usertiepr fer fears svete ysTate flare\nSet MATOS fereepT SL | TUS, BA seTetctey\n\nvert wReval S AAA BA Beretta yor\n\nYc SHARTTTS AT there TX ANT TTA eT\n\ngooragare fife 2oColowl23 AT AHr\nSea |\nSTS\n\nOFT AY SER OTS HT TPCT TST APA |\nyeaet aret anit dlekter athate\nsuRedt sqver faa ake sfeanr sft\n\nRasaior ott adler act ae\n\nerecta alert cen fram sftrenee sit\n\nSOATEST OT SA SIESY HeGeaT Ferenr Frere\nHEAT ART SRA |\n\nware ea oR, st Gecer peut & sft er\naraarel va Weaelf aret cag sft erect aterter,\n\nURidea vial dat ctleerrepr\n\narat eect dent < fart gsraeree aS\n\nAHS SUR STAT fe ARS sfeacHies\nsft SUAS Ger, sft Hepat TeTGR AH. & sft\nVr DIR AS cat faa sfsacnr sit Re\n\nfaaAT 2040 Bet aTscteprepy fe fare est\nfrat | uftaret astasrer sSet aA afeett\nsftadt warar staeenar aret onecit ater\n\nPAR SATeet, Tel Meet aeRtel BRT\n\nfdas Ral oro feats cat wT GRA aFeft\n\nTSST Af 24410312 GH AM Det FET\n\nflats sel oe aoe sare wat",
     "full_text_path": "data/ocr/nkp-b3d34f8cc343/full.txt"
   },
   "paragraphs": [],
   "citations": {
-    "acts": [],
+    "acts": [
+      {
+        "name": "मा बिरामीले सही गरेको अवस्थाको प्रमाण, कागजलाई प्रमाण ऐन, २०३१",
+        "sections": [
+          "10"
+        ]
+      },
+      {
+        "name": "प्रमाण ऐन, २०३१",
+        "sections": []
+      }
+    ],
     "rules": [],
-    "precedents": []
+    "precedents": [
+      {
+        "raw": "ने.का.प.२०५२, अङ्क ८, नि.नं.६०५४",
+        "norm": "ने.का.प.2052, अङ्क 8, नि.नं.6054"
+      },
+      {
+        "raw": "निर्णय नं. ११५२१",
+        "norm": "निर्णय नं. 11521"
+      },
+      {
+        "raw": "नि.नं.६०५४",
+        "norm": "नि.नं.6054"
+      }
+    ]
   },
   "extraction": {
     "ocr_levels_used": {
-      "15": "L5",
+      "15": "L2",
       "16": "L5",
       "17": "L5",
-      "18": "L5"
+      "18": "L5",
+      "19": "L5",
+      "20": "L5"
     },
-    "matched_patterns": {},
+    "matched_patterns": {
+      "court": "exact_supreme_court",
+      "case_type": "label_mudda_bishaya",
+      "case_numbers": "labelled_case_no",
+      "decision_date_bs": "decision_date_labelled",
+      "bench_type": "पूर्ण इजलास",
+      "judges": "judge_title_regex",
+      "plaintiff_applicant": "label_regex",
+      "defendant_respondent": "label_regex"
+    },
     "paragraph_gaps": [],
     "paragraph_duplicates": [],
     "ungrounded_llm_fields": [],
     "pages": [
       {
         "page_num": 15,
-        "level_used": "L5",
-        "finish_reason": "NEEDS_REVIEW",
-        "devanagari_ratio": 0.0,
-        "needs_review": true,
+        "level_used": "L2",
+        "finish_reason": "STOP",
+        "devanagari_ratio": 0.9912,
+        "needs_review": false,
         "image_path": "data/ocr/nkp-b3d34f8cc343/pages/page_15.png",
-        "text": "srareat «= wear, «=. epufercte,\n\nWourewe BARS saya of\nwT Ot TEMAS Gr IERT Foca\nWater Serer, aot Suicihtt Tm Wea Hero (consent paper)\narate mararefter aft Dare wt AT fererftet Wel RET SAE HATTT,\nare sarareiter aft eee Gaet BUTTS HAT VA, 203 9 HT ETHT Yo\narerfer -arerefter aft arerepsor SepTeT awl SUS (2) Sl HE Maat\ntheratt fife : 206 Wo low mater ferectoor Tort | RTA cafenct\n0 0-NF-0093 BRA ALG HY SETS TSRTSATS\nanita & aR WAT GUT Taxer\nFel: ST ToT afer RAS Art Provey fers\n\nHATOTAT TeUT ef OAT ASA I\nwiden / ufearet : ARS fee, ylferar (WRU 8)\n\ncarat STAT AS slot AYR fore,\nwifers ans fe@re BAe, FST AR Y, GRE / Ufearcler athete : fler ake\n\nGRITS FEY Oe ASTASTR ATS RAH aftanes ait Saree Get, sit\nag Prot SHAT YET Mee ay STAT WIT FIX A. vt FA PAR HS\nSHAT GAT Patel Ol VT REY AAT caer far aftrast ait fake par\nSica FATT\nfxg weal / arate hare : fear aS siferercar att\nweaelf / aah : ang feted, wrfers ans fare GreRcTret SER Aa fear, srferacHTew\naft, ast AR 4 or stot GRafca att serfer ea ores, aff Geter yout &\nSMART SEY Meth ate ait ar agenler ve weal atet cael st\narrett ate\n\n\" face evet oft afeer < geser saeftsa ahr:\nfea faareat Sa, ear, seus wt B OT.T.2042, HSH ¢, PAG 048\narse ager at fears wef ta = ygcht cart aed, 2ou8\neat | fare TH afer & Test = WAM, 2034\n\nWAch OTT UH seprenrs There eeHy\nWUT CAH RT SAT | Bo TSA heel HF :-\n\n\" fread ot wate aft aa aria ararelter sf aS SHTA\naRear et wet weaver ont Aer HGR PICA ATCT\n\nwant afar 1 fart} aang"
+        "text": "निर्णय नं. ११५२१\n\nसर्वोच्च अदालत, पूर्ण इजलास\nमाननीय न्यायाधीश श्री कुमार रेग्मी\nमाननीय न्यायाधीश श्री शारङ्गा सुवेदी\nमाननीय न्यायाधीश श्री बालकृष्ण ढकाल\nफैसला मिति : २०८१।०९।०४\n०८०-NF-००१३\n\nमुद्दाः अंश चलन\n\nपुनरावेदक / प्रतिवादी : मोरङ जिल्ला, मृगोलिया स्थायी ठेगाना भई हाल भक्तपुर जिल्ला, छालिङ गाउँ विकास समिति, वडा नम्बर ५, खरीपाटी बस्ने पति चुडाबहादुर श्रेष्ठ परलोक भई निजको हकमा मुद्दा सकार गरी आफ्नो हकमा समेत निजको पत्नी ऐजन बस्ने चेतना लोकसम\nविरुद्ध\nप्रत्यर्थी / वादी : भक्तपुर जिल्ला, छालिङ गाउँ विकास समिति, वडा नम्बर ५ को हाल परिवर्तित चाँगुनारायण बस्ने शान्ती चौधरी\n\n▪ विवाह हुनको लागि महिला र पुरूषका बिच विवाहको रीत, संस्कार, उत्सव गरी सामाजिक, पारिवारिक रूपमा विवाहको घोषणा भएको वा विवाह प्रकाशित हुनुपर्ने। विवाह गर्ने महिला र पुरूषले संयुक्त रूपमा एक अर्कालाई पति र पत्नीको रूपमा स्वीकार गरेको हुनुपर्ने।\n▪ लिखत जुन प्रयोजनको लागि तयार गरिएको हो सोही सन्दर्भका लागि मूल प्रमाण मानिने। बिरामी व्यक्तिलाई उपचारमा सहयोगी, शुभचिन्तक, सज्जनहरूले उपचारार्थ आवश्यक पर्ने भनी कुनै दस्ताबेजमा कुनै बेहोरा उल्लेख गरी सहमति कागज (consent paper) मा बिरामीले सही गरेको अवस्थाको प्रमाण, कागजलाई प्रमाण ऐन, २०३१ को दफा १० को उपदफा (२) को कानूनी प्रावधानको चक्षुले विश्लेषण गर्नुपर्ने। बिरामी व्यक्तिले संरक्षक नराखी गरेको कागजको बेहोरालाई शारीरिक र मानसिक रूपमा पूर्ण स्वस्थ व्यक्तिले गरेसरह मानी निजका विरूद्ध प्रमाणमा ग्रहण गर्नु न्यायोचित नहुने।\n(प्रकरण नं.९)\n\nपुनरावेदक / प्रतिवादीका तर्फबाट : विद्वान् वरिष्ठ अधिवक्ताहरू श्री श्यामप्रसाद खरेल, श्री प्रकाश बहादुर के.सी. र श्री रमन कुमार श्रेष्ठ तथा विद्वान् अधिवक्ता श्री शिरिष कुमार अमात्य\nप्रत्यर्थी / वादीका तर्फबाट : विद्वान् वरिष्ठ अधिवक्ता श्री सुन्दरलाल चौधरी तथा विद्वान् अधिवक्ताहरू श्री ज्योति देव पनेरू, श्री सन्तोष मुडभरी र श्री रमेश सापकोटा एवं प्रत्यर्थी वादी स्वयं श्री शान्ती चौधरी\nअवलम्बित नजिर :\n▪ ने.का.प.२०५२, अङ्क ८, नि.नं.६०५४\nसम्बद्ध कानून :\n▪ मुलुकी देवानी संहिता, २०७४\n▪ प्रमाण ऐन, २०३१\n\nसुरु तहमा फैसला गर्ने :-\nमाननीय न्यायाधीश श्री चण्डीराज ढकाल\nभक्तपुर जिल्ला अदालत\n\n१"
       },
       {
         "page_num": 16,
@@ -79,38 +152,69 @@
         "needs_review": true,
         "image_path": "data/ocr/nkp-b3d34f8cc343/pages/page_18.png",
         "text": "Alet OHA UH, 2063, IMG\n\n4A off arent wleant arler aaaear\n\nOPT atet eect aletet stp Veet afer\n\nTeThS AR faa HA WANE USalerd Spy\n\noft {ATT SKARATAAHT SITET Te WATTS\n\nCFT | UT AACA SAT WATT area APT Ay\n\nProee Ufe-oett ef vat Preece moar ofe\n\nSTCRMT fA ASeHeplet GARGS ARTATATE\n\nTv! ete HIRT ATA ATR AST\n\nACM ALTA BR AH eel! Aelertet GA:\n\nRefear get ast GH TT dex TR} GH\n\nSree fA WF GIT AAT GT | TT STATA\n\naH feeet Hetettse AY 2RgIOCIOR\n\nat caer siegrept faut nye fotecit\n\nHT yet there fete efter wax EY ded\n\nHATA AM AMT SET A ATIC STSATTE ART\n\nAAT Het GARGS See UICC\n\narat erat aay there Tf ARITA RTHTRT AS\nAfequt gar seh Ew there Sedt met arate S\nare TROTS AAT sekerept areler ase\n\nFR 20&Clo¢10 9 AT Mal heat |\nUfearet FsiseeX HSct 23 ATE\n2009 AT MgeuwvsHr Wales VA\n\naac URSA Helen OTe WRT\nOARTACH |\n\nweet FSX Het 23 ST\n2009 HT His Majesty the King and Her\nMajesty the Queen, The Royal Palace of\n\nmM caval fades ae fa.ane. Rises Fer\nile fH HAAT Vo AMF 9888 AT aa\nurfeuenr letter of consent HT 4 Frafearens\nsttach vt Gates Rot wl | Sleerac Prt\neR aH wetermens ufsarcter sey\n\nThailand, Bangkok as eal AT \"my\nwriter wife Mrs. Shanti Chaudhary\" wt\n\nwt aReT OL | TAT, SHAT GTA wear\ndyufe seorsuapl cafhar arsar 4 fafeprens\n\nBeers Rat oRosaaAaa frotens sitacint\n\n+ Seeks TROT BL | BEN, faaetl Astaerex HS\n\nSUT SHAR PRA ERT fohete CIs GM ART\nTRICHY RH HAA HAT easy SAT\nfearofia eer werner aft Age ke,\n\n4 frafeeret star et vat warftrr agent\nsae 4 frafeenret sifsrareant Sacet AR\nser APT Ve APT sig UTSAUAT aTet aTat\n\nHele FSAGT 2OQ AR AAT TAA\n\nOT AMT Se RY AHL TARTS HeTeAT\n\nstared mata, 2ov¢ a AA vo TAKA\nmeaelf ferns aireates at safer arerafes Ger af\n\nUTesebt there MA ve afore Reereaercet\nUfcepet SET =U WIR OH, 2oRS Gl HT\n\nAA AHS GRE Sele UTCASTE\n\nATHY STAT |\n\n42 Hl SIH (9) Hl WIS (H) X () TAHT\nFer Seay ett aret erat Gy RTS AAA\n\nfeareqancl flares cat areal sraeerr,\n\ngerrat al aredt dletet ahae ae\n\nMSCUVSHT Wales GENT WY creaveny\nfora Tet Tet atrecht cite tet iter Fey SAAT\n\nSRTATAT OFF savant Piderrafecteat ARTIS |\nIAT TY AIBHT 0% C-RIE2IEO BH\n\nwax 3 WH letter of consent 41 wfearet\n\nqefdars FEM ST US SAARI Fer Ste AS\n\nFSS Ney Wet WA AH, AACATAT\nqurade wt frat ont area at\nWES ARIE wy Uarstal sa Xt TTT\n\not PREM WE AVHlet ST FersT Wee YET\noft arco Aver Sat SY FETA fesvepy\nAIR PRORAHTE FART CTT OTA"
+      },
+      {
+        "page_num": 19,
+        "level_used": "L5",
+        "finish_reason": "NEEDS_REVIEW",
+        "devanagari_ratio": 0.0,
+        "needs_review": true,
+        "image_path": "data/ocr/nkp-b3d34f8cc343/pages/page_19.png",
+        "text": "99429 - ce HHA fA. ech alent\n\nTACHA =A WAR VF, Joe Hl HT 42\n\nICANT Bleethad sat Bea Fret Presa\n\nSr SUSHT (4) Dr US (H) X (B) Hl AAMT\n\nVQ GUPAETS AR SMA ATS Apt vp\n\nweal eer Ueda Yer celeng e Pew\n\nAPT aret eect atertet sigt Bears fest TST\n\nWer aReval & TAA Be serercate Fafa\n2099102123 AT AVY ST |\n\nOfcraret UST Sc CUT\nsioanke tarda STAT 23 SPIE 20049\nAT His Majesty the King and Her Majesty\n\nthe Queen, The Royal Palace of Thailand,\n\nSES TRAIT BA SeToTAH) GAH SHARC\nff QoColoWl23 AT AAI thee |\nase seal stadt oR\nTa fuatt afta alenteng FSTASTER Swe\nger? qewe nPop Sores va See\nfet aR} Sach Soteietae AeEpt thee HAUT\n\nBangkok os cal Waa Geter wal x\n“my writer wife Mrs. Shanti Chaudhary” wt\n\nWF, 2039 H SH 3, 8 U48 fla VHT.\n2048, ASH & AA. CCvy, YB Vvg x\n\nSeeks TRE, VRE, Fite rave exferger\n\nALY. 2042 ASH ¢, FA. Go4¥, YB I\n\naidlpt 3raict fia B.R. Singh A wet\narraers ate terror Fite Fe AAT 9 ¢\nAMFST 93.88 FTAA ARTA letter of consent\nAT ASTIN Arch aeterS SATA Shh tT\n\naT oferta ret Reeraeat aS TeEpT Sar\n“UE WIR OA, 2003 Hl SH 19 Hl GIST\n2 Ht () & (SB) aan Aaeht cath Hrefaper\nfea, JoWL BY HT 222 Bl SIGHT (2) HT\n\nGENT RAT FG fra VA Fratet VSS\n\nCUS (H) X (GF) THT eT Rata ART AT\n\nTRat; at feracat Rat adherens ufeart\n\naTet aret FUT RY ER HGR feel seater\n\nFSsRIgR ASet Fo H, seater Fralaecepr\n\nTAT Ace GARISH SSTetet UTeAaTS AVET\n\nCO FARE Teel SAAT SIT GelSrT\n\nthao dex TRoS TAA selerent ufsaret\n\nBST TA SPRAIN RT SAS PY ALT; AT\n\nTo HHAAG! Thse BH starts ssqay WT\n\nafar Fifer 204 glovlog AT wfsez arforsr\ndh, TA AAT Ga Gel FraVerex\n\nAVES GARIeeHy fare |\naera weaelf adler fracaaeztenr\n\nSet BA seule seersvenl cael AAT\n\nFS AKT Yoyo Bernt wgclnrpt\n\n“di dieters veers mal was aedt\n\nfet fdas vat AST STIRAT Wega ster\n\nvoit alert & oferaret gsrseree 38 feast\n\nUeM Yel CAR Real care | ae A atelet\n\ncTeT ATR SH AHH CRS aTeh att ATER\n\nRat Aes a aM afer Say sie\n\n@ Al 40 49\n\nfaa Sacer A Bi APH Vay APT BTsT\n\nYel GER ARHMT Pf 204208io3 Gy\n\nones eheer, ae cil GH Akad Sex RT\n\nSh Fer afore caw | at arctet ufcraret\n\nAHR Ree Sever aaHt Fler 20g G10C102 wT\n\nASMBIER ASST fare Rept SRI fare catfepr\n\neel ee IT ANT Teepe GARI StcTeTA\nretse fee 2oRClocio4 AT AUT thei\nfaotent aeRer Sect ws fhe ur arfeiecit\n\nTATOO BA Ueept SRI | Ut avetet Pfer\n204Aloclo® AT weal ferret efavntar\nSh TEM Gaara Ved Peper caferept\n\nfeseng AMT wfevet fife arat aRt aeercit\n\nATT MTT alee AT Seeks Ay at areter"
+      },
+      {
+        "page_num": 20,
+        "level_used": "L5",
+        "finish_reason": "NEEDS_REVIEW",
+        "devanagari_ratio": 0.0,
+        "needs_review": true,
+        "image_path": "data/ocr/nkp-b3d34f8cc343/pages/page_20.png",
+        "text": "Alet OHA UH, 2063, IMG\n\nUfet AAT BSISIER ASH AM Socks Al\n\ncaer aefdare X Met sgrordt Yer afersat\n\naReer | cer oRTAT Wepre SecRaTaTAT\n\nATRIA Qo4o Ger asctnrat fer wferaret\n\nat adler ares carrersene these fears yw\n\nSSR SAT fears AH AH Tele ATS\n\nOfy Stet Veet Sfeerrent SAT set street SSRT\n\nHer Avl OfF ew | orice afar fears BA\n\nBeers WW straxarat fear eRaew | wfsart\n\nX fears aver off et ages war aretet\n\nASM Ae ap Pilewst sora\n\nReet HT Aer SIA BF | 23 STE 2004\n\nURC Year St aret anedt deters creat\n\nA MscUUSGT WARNS VN AT\n\nfasta “ARO” geaste Users TRUaT\n\ncaval Faces Get Yo AFAR 9888 AT GIR\n\nSRIHS | MSc USHT Wales cial Ta\n\nTIRVaT letter of consent Tet et aeNter\n\nX adler fF B.R. Singh as crftauent WSS\n\namthet Gar ony faertt as fafeeed ataeerat\n\nalfeer Fecht 04, state arclaeceot FEctet\n\nVHT MCAS FSTASTGR ASAS ATGUT ARTVT\n\n9 Fac Graal WaaraH Veanl CRIKS | BT\n\n&1 | Ufcarel Geiser ASet SA TAAAT\n\nRefer wet steretetal ae soretRTaTe Pte\n\nBh SMAI Ar Belomens wart\n\nJouglosi2q Ar vel theca VAT tH,\n\nav qf Gl Grenada FeRres SHR Tay\n\n2039 Gl SH 3 48; Fahl Hy, seater\nTHATCH 00 FIL TA. BT.T, 2042, HSH C,\nPLA. §048 TAT A.GTLG, 208, sw &, FLA.\nC684 aT UfcoTed Rrarraet oferepet Serer\n\nATCT GB | Hite Wea Ueny APY STAT VAT\ncafarhs tke sans Sct SHAT GAT\nGeer seats gewrsrl eaferet ary eect\naeERT Seeks Rep S| UicraTat PSTaSIER HS\n\naE Cas =A WAR VA, 2003 BIH 149\n\nVU HHS HS AAT 2048 FX 92 AT\n\nHr SUSHT (2) HT BUS (B) HT seaeer ISAM\nVeal SRINT MR Ta FETA GAR eprey Sr PAte\n\nfoarte usertiepr fer fears svete ysTate flare\nSet MATOS fereepT SL | TUS, BA seTetctey\n\nvert wReval S AAA BA Beretta yor\n\nYc SHARTTTS AT there TX ANT TTA eT\n\ngooragare fife 2oColowl23 AT AHr\nSea |\nSTS\n\nOFT AY SER OTS HT TPCT TST APA |\nyeaet aret anit dlekter athate\nsuRedt sqver faa ake sfeanr sft\n\nRasaior ott adler act ae\n\nerecta alert cen fram sftrenee sit\n\nSOATEST OT SA SIESY HeGeaT Ferenr Frere\nHEAT ART SRA |\n\nware ea oR, st Gecer peut & sft er\naraarel va Weaelf aret cag sft erect aterter,\n\nURidea vial dat ctleerrepr\n\narat eect dent < fart gsraeree aS\n\nAHS SUR STAT fe ARS sfeacHies\nsft SUAS Ger, sft Hepat TeTGR AH. & sft\nVr DIR AS cat faa sfsacnr sit Re\n\nfaaAT 2040 Bet aTscteprepy fe fare est\nfrat | uftaret astasrer sSet aA afeett\nsftadt warar staeenar aret onecit ater\n\nPAR SATeet, Tel Meet aeRtel BRT\n\nfdas Ral oro feats cat wT GRA aFeft\n\nTSST Af 24410312 GH AM Det FET\n\nflats sel oe aoe sare wat"
       }
     ],
     "confidence": 0.0,
     "validation_status": "failed",
-    "remediation_history": [
-      {
-        "step": "llm_assist_metadata",
-        "ungrounded_rejected": 0
-      }
-    ]
+    "remediation_history": []
   },
   "chunks": [
     {
       "doc_id": "nkp-b3d34f8cc343",
-      "case_type": "",
-      "case_numbers": [],
-      "year_bs": "",
-      "decision_date_bs": "",
-      "bench_type": "",
-      "judges": [],
-      "referenced_acts": [],
-      "referenced_sections": [],
+      "case_type": "अंश चलन",
+      "case_numbers": [
+        "11521",
+        "6054",
+        "080-NF-0013"
+      ],
+      "year_bs": "2081",
+      "decision_date_bs": "2081-09-04",
+      "bench_type": "पूर्ण इजलास",
+      "judges": [
+        "कुमार रेग्मी",
+        "शारङ्गा सुवेदी",
+        "बालकृष्ण ढकाल",
+        "चण्डीराज ढकाल"
+      ],
+      "referenced_acts": [
+        "मा बिरामीले सही गरेको अवस्थाको प्रमाण, कागजलाई प्रमाण ऐन, २०३१",
+        "प्रमाण ऐन, २०३१"
+      ],
+      "referenced_sections": [
+        "10"
+      ],
       "referenced_rules": [],
-      "cited_precedents": [],
+      "cited_precedents": [
+        "ने.का.प.2052, अङ्क 8, नि.नं.6054",
+        "निर्णय नं. 11521",
+        "नि.नं.6054"
+      ],
       "source_url": "https://supremecourt.gov.np/publication/materials/102994.pdf",
       "extraction_confidence": 0.0,
       "chunk_id": "9a409347-037d-5883-9c63-83642c4fe191",
       "kind": "header",
       "paragraph_no": 0,
       "sub_idx": 0,
-      "text": "अदालत: सर्वोच्च अदालत\nइजलास: ()",
-      "embedded_text": "[मुद्दा N/A | N/A | इजलास] विवरण: अदालत: सर्वोच्च अदालत\nइजलास: ()",
+      "text": "अदालत: सर्वोच्च अदालत\nमुद्दा: अंश चलन\nमुद्दा नं.: 11521, 6054, 080-NF-0013\nफैसला मिति: 2081-09-04\nइजलास: पूर्ण इजलास (कुमार रेग्मी, शारङ्गा सुवेदी, बालकृष्ण ढकाल, चण्डीराज ढकाल)\nवादी/निवेदक: मोरङ जिल्ला, मृगोलिया स्थायी ठेगाना भई हाल भक्तपुर जिल्ला, छालिङ गाउँ विकास समिति, वडा नम्बर ५, खरीपाटी बस्ने पति चुडाबहादुर श्रेष्ठ परलोक भई निजको हकमा मुद्दा सकार गरी आफ्नो हकमा समेत निजको पत्नी ऐजन बस्ने चेतना लोकसम, भक्तपुर जिल्ला, वडा नम्बर ५ को हाल परिवर्तित चाँगुनारायण बस्ने शान्ती चौधरी\nप्रतिवादी/विपक्षी: मोरङ जिल्ला, मृगोलिया स्थायी ठेगाना भई हाल भक्तपुर जिल्ला, छालिङ गाउँ विकास समिति, वडा नम्बर ५, खरीपाटी बस्ने पति चुडाबहादुर श्रेष्ठ परलोक भई निजको हकमा मुद्दा सकार गरी आफ्नो हकमा समेत निजको पत्नी ऐजन बस्ने चेतना लोकसम\nऐन/नियम: मा बिरामीले सही गरेको अवस्थाको प्रमाण, कागजलाई प्रमाण ऐन, २०३१, प्रमाण ऐन, २०३१\nनजिर: ने.का.प.2052, अङ्क 8, नि.नं.6054, निर्णय नं. 11521, नि.नं.6054",
+      "embedded_text": "[अंश चलन 11521 | 2081-09-04 | पूर्ण इजलास] विवरण: अदालत: सर्वोच्च अदालत\nमुद्दा: अंश चलन\nमुद्दा नं.: 11521, 6054, 080-NF-0013\nफैसला मिति: 2081-09-04\nइजलास: पूर्ण इजलास (कुमार रेग्मी, शारङ्गा सुवेदी, बालकृष्ण ढकाल, चण्डीराज ढकाल)\nवादी/निवेदक: मोरङ जिल्ला, मृगोलिया स्थायी ठेगाना भई हाल भक्तपुर जिल्ला, छालिङ गाउँ विकास समिति, वडा नम्बर ५, खरीपाटी बस्ने पति चुडाबहादुर श्रेष्ठ परलोक भई निजको हकमा मुद्दा सकार गरी आफ्नो हकमा समेत निजको पत्नी ऐजन बस्ने चेतना लोकसम, भक्तपुर जिल्ला, वडा नम्बर ५ को हाल परिवर्तित चाँगुनारायण बस्ने शान्ती चौधरी\nप्रतिवादी/विपक्षी: मोरङ जिल्ला, मृगोलिया स्थायी ठेगाना भई हाल भक्तपुर जिल्ला, छालिङ गाउँ विकास समिति, वडा नम्बर ५, खरीपाटी बस्ने पति चुडाबहादुर श्रेष्ठ परलोक भई निजको हकमा मुद्दा सकार गरी आफ्नो हकमा समेत निजको पत्नी ऐजन बस्ने चेतना लोकसम\nऐन/नियम: मा बिरामीले सही गरेको अवस्थाको प्रमाण, कागजलाई प्रमाण ऐन, २०३१, प्रमाण ऐन, २०३१\nनजिर: ने.का.प.2052, अङ्क 8, नि.नं.6054, निर्णय नं. 11521, नि.नं.6054",
       "page_start": 1,
       "page_end": 1
     }

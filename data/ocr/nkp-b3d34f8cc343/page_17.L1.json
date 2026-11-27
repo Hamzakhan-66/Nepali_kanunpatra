@@ -1,0 +1,9 @@
+{
+  "level": "L1",
+  "finish_reason": "EXCEPTION",
+  "failed": true,
+  "fail_reasons": [
+    "[WinError 32] The process cannot access the file because it is being used by another process: 'data\\\\usage.json.tmp' -> 'data\\\\usage.json'"
+  ],
+  "text": ""
+}

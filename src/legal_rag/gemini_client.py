@@ -135,17 +135,26 @@ class UsageTracker:
             self._save(data)
 
 
+def _is_daily_quota_error(exc: Exception) -> bool:
+    msg = str(exc).lower()
+    return "generaterequestsperday" in msg or "perday" in msg
+
+
 def _is_retryable_exception(exc: Exception) -> bool:
+    if _is_daily_quota_error(exc):
+        return False
     msg = str(exc).lower()
     retry_markers = (
         "429",
-        "503",
         "500",
+        "503",
+        "504",
         "resource_exhausted",
         "resource exhausted",
         "rate limit",
         "quota",
         "unavailable",
+        "deadline",
         "timeout",
         "timed out",
         "connection",
@@ -173,7 +182,10 @@ class GeminiClient:
                 "GEMINI_API_KEY is not configured. Set it in .env or environment."
             )
         if self._client is None:
-            self._client = genai.Client(api_key=self.settings.gemini_api_key)
+            self._client = genai.Client(
+                api_key=self.settings.gemini_api_key,
+                http_options=types.HttpOptions(timeout=45000),
+            )
         return self._client
 
     def _run_with_retry(self, model: str, operation: str, fn):
@@ -286,14 +298,23 @@ class GeminiClient:
         )
         image_part = types.Part.from_bytes(data=image_bytes, mime_type=mime_type)
 
-        def _call():
+        def _call(target_model: str):
             return client.models.generate_content(
-                model=model_name,
+                model=target_model,
                 contents=[image_part, prompt],
                 config=config,
             )
 
-        raw = self._run_with_retry(model_name, "ocr_image", _call)
+        try:
+            raw = self._run_with_retry(model_name, "ocr_image", lambda: _call(model_name))
+        except Exception as exc:  # noqa: BLE001
+            fb = (self.settings.gemini_fallback_model or "").strip()
+            if fb and fb != model_name and (_is_daily_quota_error(exc) or _is_retryable_exception(exc)):
+                logger.warning("Switching ocr_image to fallback model %s after %s: %s", fb, model_name, exc)
+                model_name = fb
+                raw = self._run_with_retry(model_name, "ocr_image", lambda: _call(model_name))
+            else:
+                raise
         prompt_t, cand_t, total_t = self._extract_usage(raw)
         finish_reason = self._extract_finish_reason(raw)
         text = self._extract_text(raw)
@@ -332,14 +353,23 @@ class GeminiClient:
             config_kwargs["response_mime_type"] = response_mime_type
         config = types.GenerateContentConfig(**config_kwargs)
 
-        def _call():
+        def _call(target_model: str):
             return client.models.generate_content(
-                model=model_name,
+                model=target_model,
                 contents=prompt,
                 config=config,
             )
 
-        raw = self._run_with_retry(model_name, "generate_text", _call)
+        try:
+            raw = self._run_with_retry(model_name, "generate_text", lambda: _call(model_name))
+        except Exception as exc:  # noqa: BLE001
+            fb = (self.settings.gemini_fallback_model or "").strip()
+            if fb and fb != model_name and (_is_daily_quota_error(exc) or _is_retryable_exception(exc)):
+                logger.warning("Switching generate_text to fallback model %s after %s: %s", fb, model_name, exc)
+                model_name = fb
+                raw = self._run_with_retry(model_name, "generate_text", lambda: _call(model_name))
+            else:
+                raise
         prompt_t, cand_t, total_t = self._extract_usage(raw)
         finish_reason = self._extract_finish_reason(raw)
         text = self._extract_text(raw)

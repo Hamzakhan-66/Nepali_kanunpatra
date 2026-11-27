@@ -7,11 +7,13 @@ from typing import Any, Dict, List
 
 from legal_rag.extraction.normalize import devanagari_to_ascii_digits, normalize_text
 
+# Note: exclude Devanagari Danda (\u0964, \u0965) and newlines from title span
+DEV_WORD = r"[\u0900-\u0963\u0966-\u097F\(\)\-]+"
 ACT_RE = re.compile(
-    r"([ऀ-ॿ][ऀ-ॿ\s\(\),\-]{2,70}?ऐन(?:,\s*[०-९0-9]{4})?)"
+    rf"((?:{DEV_WORD}[ \t]+){{1,5}}ऐन(?:,[ \t]*[०-९0-9]{{4}})?)"
 )
 RULE_RE = re.compile(
-    r"([ऀ-ॿ][ऀ-ॿ\s\(\),\-]{2,70}?नियमावली(?:,\s*[०-९0-9]{4})?)"
+    rf"((?:{DEV_WORD}[ \t]+){{1,5}}नियमावली(?:,[ \t]*[०-९0-9]{{4}})?)"
 )
 SECTION_RE = re.compile(
     r"(?:दफा|धारा)\s*([०-९0-9]+(?:\s*\([०-९0-9क-ह]+\))?)"
