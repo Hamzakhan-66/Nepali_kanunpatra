@@ -1,0 +1,16 @@
+[tool.pyrefly]
+project-includes = [
+    "src/**/*.py",
+    "scripts/**/*.py",
+    "tests/**/*.py",
+]
+project-excludes = [
+    "**/__pycache__",
+    "**/.venv",
+    "**/data",
+]
+search-path = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
