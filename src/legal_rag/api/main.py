@@ -1,24 +1,41 @@
-"""FastAPI search service for Nepali Legal RAG."""
+"""FastAPI search & chatbot service for Nepali Legal RAG."""
 
 from __future__ import annotations
 
+import json
 import logging
 from contextlib import asynccontextmanager
-from typing import Any, Dict, Optional
+from pathlib import Path
+from typing import Any, Dict, List, Optional
 
 from fastapi import FastAPI, HTTPException, Response
+from fastapi.responses import HTMLResponse
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
 
-from legal_rag.api.schemas import HealthResponse, SearchRequest, SearchResponse
+from legal_rag.api.schemas import (
+    ChatRequest,
+    ChatResponse,
+    HealthResponse,
+    ResolveReviewRequest,
+    SearchRequest,
+    SearchResponse,
+)
 from legal_rag.config import Settings, get_settings
 from legal_rag.gemini_client import GeminiClient
 from legal_rag.indexing.bm25 import BM25Index
 from legal_rag.indexing.embedder import BaseEmbedder, GeminiEmbedder, HashMockEmbedder
 from legal_rag.indexing.qdrant_store import QdrantVerdictStore
 from legal_rag.logging_setup import setup_logging
+from legal_rag.remediation.review_queue import (
+    list_review_queue,
+    resolve_review_item,
+    show_review_item,
+)
 from legal_rag.retrieval.hybrid import HybridRetriever
 
 logger = logging.getLogger(__name__)
+
+STATIC_INDEX_PATH = Path(__file__).parent / "static" / "index.html"
 
 SEARCH_REQUESTS_TOTAL = Counter(
     "legal_rag_search_requests_total",
@@ -38,11 +55,13 @@ class AppState:
         retriever: HybridRetriever,
         qdrant: QdrantVerdictStore,
         bm25: BM25Index,
+        gemini: Optional[GeminiClient] = None,
     ) -> None:
         self.settings = settings
         self.retriever = retriever
         self.qdrant = qdrant
         self.bm25 = bm25
+        self.gemini = gemini
 
 
 def _build_default_state(settings: Settings) -> AppState:
@@ -65,7 +84,83 @@ def _build_default_state(settings: Settings) -> AppState:
         gemini_client=gemini,
         settings=settings,
     )
-    return AppState(settings=settings, retriever=retriever, qdrant=qdrant, bm25=bm25)
+    return AppState(
+        settings=settings,
+        retriever=retriever,
+        qdrant=qdrant,
+        bm25=bm25,
+        gemini=gemini,
+    )
+
+
+def _format_extractive_answer(query: str, results: List[Dict[str, Any]]) -> str:
+    """Build a deterministic citation-grounded answer when LLM synthesis is skipped or unavailable."""
+    if not results:
+        return (
+            f"तपाईंको प्रश्न (\"{query}\") सँग मेल खाने प्रमाणित नजीर वा प्रकरण भेटिएन। "
+            "कृपया फिल्टर हटाएर वा अर्को कानूनी शब्द प्रयोग गरी पुनः खोज्नुहोस्।"
+        )
+    lines = ["फेला परेका सर्वोच्च अदालतका फैसला तथा प्रकरणहरूको सारांश:"]
+    for item in results[:3]:
+        cit = item["citation"]
+        case = item["case"]
+        case_no = ", ".join(case.get("case_numbers") or []) or cit["doc_id"]
+        para_label = (
+            f"प्रकरण {cit['paragraph_no']}"
+            if cit.get("paragraph_no", 0) > 0
+            else cit.get("kind", "विवरण")
+        )
+        snippet = item["chunk_text"].replace("\n", " ").strip()
+        if len(snippet) > 320:
+            snippet = snippet[:320].rsplit(" ", 1)[0] + "..."
+        lines.append(
+            f"• [{case.get('case_type') or 'फैसला'} | {case_no} | मिति {case.get('decision_date_bs') or 'N/A'} | {para_label}, पृष्ठ {cit.get('page', 1)}]: {snippet}"
+        )
+    return "\n\n".join(lines)
+
+
+def _synthesize_grounded_answer(
+    query: str,
+    results: List[Dict[str, Any]],
+    gemini: Optional[GeminiClient],
+) -> tuple[str, str]:
+    """Generate a concise Nepali answer strictly grounded in retrieved chunks."""
+    if not results:
+        return _format_extractive_answer(query, results), "extractive_fallback"
+    if gemini is None or not gemini.is_configured:
+        return _format_extractive_answer(query, results), "extractive_fallback"
+
+    context_blocks: List[str] = []
+    for item in results[:4]:
+        cit = item["citation"]
+        case = item["case"]
+        case_no = ", ".join(case.get("case_numbers") or []) or cit["doc_id"]
+        para = (
+            f"प्रकरण {cit['paragraph_no']}"
+            if cit.get("paragraph_no", 0) > 0
+            else cit.get("kind", "facts")
+        )
+        context_blocks.append(
+            f"[{cit['doc_id']} | {case_no} | {case.get('decision_date_bs', '')} | {para} | पृष्ठ {cit.get('page', 1)}]\n{item['chunk_text'][:1200]}"
+        )
+
+    prompt = (
+        "तपाईं नेपाली सर्वोच्च अदालत (ने.का.प.) फैसला सहायक हुनुहुन्छ।\n"
+        "तल दिइएका प्रमाणित प्रकरण (context) को आधारमा मात्र प्रयोगकर्ताको प्रश्नको स्पष्ट, संक्षिप्त र सटीक उत्तर नेपालीमा दिनुहोस्।\n"
+        "नियम:\n"
+        "1. संदर्भमा नभएको कुनै तथ्य, दफा वा मिति आफैं नथप्नुहोस्।\n"
+        "2. प्रत्येक मुख्य बुँदामा स्रोत उद्धरण लेख्नुहोस् (जस्तै: [080-NF-0013, प्रकरण ४])।\n\n"
+        f"प्रश्न: {query}\n\n"
+        "सन्दर्भ अंशहरू:\n" + "\n---\n".join(context_blocks)
+    )
+    try:
+        resp = gemini.generate_text(prompt=prompt, temperature=0.1)
+        txt = (resp.text or "").strip()
+        if len(txt) >= 30:
+            return txt, "gemini_grounded"
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("Grounded chat synthesis failed; using extractive fallback: %s", exc)
+    return _format_extractive_answer(query, results), "extractive_fallback"
 
 
 def create_app(
@@ -87,12 +182,18 @@ def create_app(
     app = FastAPI(
         title="Nepali Legal RAG API (NKP Verdicts)",
         description=(
-            "Hybrid BM25 + Gemini Dense Vector Search with Bikram Sambat metadata "
-            "filtering and प्रकरण-level citations for Nepal Kanoon Patrika verdicts."
+            "Hybrid BM25 + Gemini Dense Vector Search, Chatbot Assistant, and "
+            "HITL Observability APIs for Nepal Kanoon Patrika verdicts."
         ),
-        version="0.1.0",
+        version="0.2.0",
         lifespan=lifespan,
     )
+
+    @app.get("/", response_class=HTMLResponse, include_in_schema=False)
+    def ui_home() -> HTMLResponse:
+        if not STATIC_INDEX_PATH.exists():
+            raise HTTPException(status_code=404, detail="Chat UI asset not found.")
+        return HTMLResponse(content=STATIC_INDEX_PATH.read_text(encoding="utf-8"))
 
     @app.get("/health", response_model=HealthResponse, tags=["system"])
     def health() -> HealthResponse:
@@ -141,6 +242,130 @@ def create_app(
                 ) from exc
 
         return SearchResponse(**result)
+
+    @app.post("/api/v1/verdicts/chat", response_model=ChatResponse, tags=["chat"])
+    def chat_verdicts(req: ChatRequest) -> ChatResponse:
+        rag: AppState = app.state.rag
+        if not req.query.strip():
+            raise HTTPException(status_code=400, detail="Query must not be blank.")
+
+        filters_dict: Optional[Dict[str, Any]] = None
+        if req.filters is not None:
+            raw_f = req.filters.model_dump(exclude_none=True)
+            filters_dict = raw_f if raw_f else None
+
+        SEARCH_REQUESTS_TOTAL.labels(use_hybrid=str(req.use_hybrid).lower()).inc()
+        with SEARCH_LATENCY_SECONDS.time():
+            try:
+                search_res = rag.retriever.search(
+                    query=req.query,
+                    top_k=req.top_k,
+                    filters=filters_dict,
+                    use_hybrid=req.use_hybrid,
+                )
+            except Exception as exc:  # noqa: BLE001
+                logger.exception("Chat retrieval failed: %s", exc)
+                raise HTTPException(
+                    status_code=503,
+                    detail=f"Search backend error: {exc}",
+                ) from exc
+
+        if req.generate_answer:
+            answer, source = _synthesize_grounded_answer(
+                req.query,
+                search_res["results"],
+                rag.gemini or rag.retriever.gemini,
+            )
+        else:
+            answer = _format_extractive_answer(req.query, search_res["results"])
+            source = "search_only"
+
+        return ChatResponse(
+            query=req.query,
+            answer=answer,
+            answer_source=source,
+            query_interpretation=search_res["query_interpretation"],
+            results=search_res["results"],
+            total_candidates=search_res["total_candidates"],
+        )
+
+    @app.get("/api/v1/verdicts", tags=["observability"])
+    def list_verdicts() -> Dict[str, Any]:
+        rag: AppState = app.state.rag
+        docs: List[Dict[str, Any]] = []
+        for p in sorted(rag.settings.processed_dir.glob("*.json")):
+            try:
+                d = json.loads(p.read_text(encoding="utf-8"))
+                meta = d.get("metadata", {})
+                ext = d.get("extraction", {})
+                docs.append(
+                    {
+                        "doc_id": d.get("doc_id"),
+                        "case_type": meta.get("case_type"),
+                        "case_numbers": [
+                            c.get("norm") or c.get("raw")
+                            for c in (meta.get("case_numbers") or [])
+                        ],
+                        "decision_date_bs": (meta.get("decision_date_bs") or {}).get("norm"),
+                        "year_bs": meta.get("year_bs"),
+                        "bench_type": (meta.get("bench") or {}).get("bench_type"),
+                        "judges": (meta.get("bench") or {}).get("judges") or [],
+                        "paragraphs_count": len(d.get("paragraphs") or []),
+                        "chunks_count": len(d.get("chunks") or []),
+                        "confidence": ext.get("confidence", 0.0),
+                        "validation_status": ext.get("validation_status", "unknown"),
+                        "source_url": (d.get("source") or {}).get("url", ""),
+                    }
+                )
+            except (json.JSONDecodeError, OSError):
+                continue
+        return {"documents": docs}
+
+    @app.get("/api/v1/errors", tags=["observability"])
+    def get_error_log() -> Dict[str, Any]:
+        rag: AppState = app.state.rag
+        if not rag.settings.error_log_path.exists():
+            return {"summary": {"documents": 0, "errors": 0, "by_severity": {}}, "errors": []}
+        return json.loads(rag.settings.error_log_path.read_text(encoding="utf-8"))
+
+    @app.get("/api/v1/links", tags=["observability"])
+    def get_act_rule_links() -> Dict[str, Any]:
+        rag: AppState = app.state.rag
+        if not rag.settings.act_rule_links_path.exists():
+            return {"links": []}
+        return json.loads(rag.settings.act_rule_links_path.read_text(encoding="utf-8"))
+
+    @app.get("/api/v1/review-queue", tags=["hitl"])
+    def get_review_queue() -> Dict[str, Any]:
+        rag: AppState = app.state.rag
+        return {"items": list_review_queue(settings=rag.settings)}
+
+    @app.get("/api/v1/review-queue/{doc_id}", tags=["hitl"])
+    def get_review_queue_doc(doc_id: str) -> Dict[str, Any]:
+        rag: AppState = app.state.rag
+        try:
+            return show_review_item(doc_id, settings=rag.settings)
+        except FileNotFoundError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+    @app.post("/api/v1/review-queue/{doc_id}/resolve", tags=["hitl"])
+    def resolve_review_queue_doc(doc_id: str, req: ResolveReviewRequest) -> Dict[str, Any]:
+        rag: AppState = app.state.rag
+        try:
+            result = resolve_review_item(
+                doc_id=doc_id,
+                field=req.field,
+                value=req.value,
+                settings=rag.settings,
+                rechunk_and_reindex=req.rechunk_and_reindex,
+            )
+            rag.retriever.reload_indexes()
+            rag.bm25 = rag.retriever.bm25
+            return result
+        except FileNotFoundError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     return app
 

@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nepali Legal RAG — NKP Verdicts Assistant</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --sidebar: #0f172a;
+      --sidebar-muted: #1e293b;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #0f766e;
+      --accent-hover: #0d9488;
+      --gold: #b45309;
+      --gold-bg: #fef3c7;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --err: #b91c1c;
+      --err-bg: #fee2e2;
+      --radius: 12px;
+      --font: "Noto Sans Devanagari", "Nirmala UI", "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      overflow: hidden;
+    }
+    /* Sidebar */
+    .sidebar {
+      width: 310px;
+      background: var(--sidebar);
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      padding: 18px;
+      gap: 14px;
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      border-bottom: 1px solid #334155;
+      padding-bottom: 12px;
+    }
+    .brand h1 {
+      font-size: 17px;
+      margin: 0;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .brand span {
+      font-size: 12px;
+      color: #94a3b8;
+    }
+    .health-card {
+      background: var(--sidebar-muted);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .health-pill {
+      grid-column: span 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 600;
+    }
+    .dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      margin-right: 6px;
+    }
+    .dot.degraded { background: #f59e0b; }
+    .nav-tabs {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .nav-btn {
+      background: transparent;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      padding: 9px 12px;
+      border-radius: 8px;
+      text-align: left;
+      cursor: pointer;
+      font-size: 13px;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+    .nav-btn:hover { background: var(--sidebar-muted); color: #fff; }
+    .nav-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    .panel-box {
+      background: var(--sidebar-muted);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .panel-box label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      color: #cbd5e1;
+    }
+    .panel-box input, .panel-box select {
+      background: #0f172a;
+      border: 1px solid #334155;
+      color: #f8fafc;
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 12px;
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: #e2e8f0;
+    }
+    .sample-btn {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #e2e8f0;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      line-height: 1.4;
+    }
+    .sample-btn:hover { border-color: var(--accent-hover); color: #fff; }
+    .sidebar-links {
+      margin-top: auto;
+      font-size: 12px;
+      display: flex;
+      gap: 12px;
+      padding-top: 8px;
+      border-top: 1px solid #334155;
+    }
+    .sidebar-links a { color: #5eead4; text-decoration: none; }
+    .sidebar-links a:hover { text-decoration: underline; }
+
+    /* Main Workspace */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      height: 100vh;
+    }
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .topbar-title { font-weight: 700; font-size: 15px; }
+    .topbar-sub { font-size: 12px; color: var(--muted); }
+    .view { display: none; flex: 1; flex-direction: column; min-height: 0; }
+    .view.active { display: flex; }
+
+    /* Chat Area */
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .msg {
+      max-width: 900px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .msg.user { align-self: flex-end; align-items: flex-end; }
+    .msg.bot { align-self: flex-start; align-items: flex-start; }
+    .bubble {
+      padding: 13px 16px;
+      border-radius: var(--radius);
+      line-height: 1.65;
+      font-size: 14px;
+      white-space: pre-wrap;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+    }
+    .msg.user .bubble {
+      background: var(--accent);
+      color: #fff;
+      border-bottom-right-radius: 3px;
+    }
+    .msg.bot .bubble {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 3px;
+      width: 100%;
+    }
+    .interp-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 12px;
+      align-items: center;
+    }
+    .chip {
+      background: #e2e8f0;
+      color: #1e293b;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .chip.glossary { background: var(--gold-bg); color: var(--gold); }
+    .chip.ok { background: var(--ok-bg); color: var(--ok); }
+    .citations-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      width: 100%;
+    }
+    .cite-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .cite-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: center;
+      font-weight: 600;
+    }
+    .scores {
+      display: flex;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .score-tag {
+      background: #f1f5f9;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+    .cite-text {
+      line-height: 1.6;
+      color: #1e293b;
+      white-space: pre-wrap;
+    }
+    details summary {
+      cursor: pointer;
+      font-size: 12px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .facts-box {
+      margin-top: 6px;
+      background: #f8fafc;
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      color: #334155;
+      line-height: 1.5;
+    }
+
+    /* Composer */
+    .composer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+    }
+    .composer textarea {
+      flex: 1;
+      resize: none;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-family: inherit;
+      font-size: 14px;
+      min-height: 46px;
+      max-height: 140px;
+      outline: none;
+    }
+    .composer textarea:focus { border-color: var(--accent); }
+    .send-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 20px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .send-btn:hover { background: var(--accent-hover); }
+    .send-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* Inspector views */
+    .inspector-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .card h2 { margin: 0 0 10px 0; font-size: 15px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th { background: #f8fafc; font-weight: 600; color: var(--muted); }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .badge.passed { background: var(--ok-bg); color: var(--ok); }
+    .badge.failed, .badge.high { background: var(--err-bg); color: var(--err); }
+    .badge.medium, .badge.needs_review { background: var(--gold-bg); color: var(--gold); }
+    .badge.low { background: #e2e8f0; color: #334155; }
+    .hitl-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .hitl-form input {
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+    }
+    pre.raw-json {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 12px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 12px;
+      max-height: 360px;
+    }
+    @media (max-width: 860px) {
+      body { flex-direction: column; height: auto; overflow: auto; }
+      .sidebar { width: 100%; }
+      .main { height: auto; min-height: 75vh; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <h1>🇳🇵 Nepali Legal RAG</h1>
+      <span>Nepal Kanoon Patrika (NKP) Assistant</span>
+    </div>
+
+    <div class="health-card" id="healthCard">
+      <div class="health-pill">
+        <span><span class="dot" id="healthDot"></span><span id="healthStatus">Checking...</span></span>
+        <button onclick="loadHealth()" style="background:none;border:none;color:#5eead4;cursor:pointer;font-size:11px;">↻ Refresh</button>
+      </div>
+      <div>Qdrant: <strong id="qCount">-</strong></div>
+      <div>BM25: <strong id="bmCount">-</strong></div>
+      <div>Docs: <strong id="docCount">-</strong></div>
+      <div>Mode: <strong id="modeLabel">Chat</strong></div>
+    </div>
+
+    <div class="nav-tabs">
+      <button class="nav-btn active" onclick="switchView('chat', this)">💬 Legal Chatbot & Search</button>
+      <button class="nav-btn" onclick="switchView('verdicts', this)">📜 Verdicts & Error Log</button>
+      <button class="nav-btn" onclick="switchView('links', this)">🔗 Act ↔ Niyamawali Links</button>
+      <button class="nav-btn" onclick="switchView('hitl', this)">🛠️ HITL Review Queue</button>
+      <button class="nav-btn" onclick="switchView('metrics', this)">📊 System & Metrics</button>
+    </div>
+
+    <div class="panel-box">
+      <div class="toggle-row">
+        <span>Answer Mode</span>
+        <select id="endpointMode" onchange="document.getElementById('modeLabel').textContent = this.value === 'chat' ? 'Chat' : 'Search'">
+          <option value="chat" selected>Chatbot (/verdicts/chat)</option>
+          <option value="search">Search Only (/verdicts/search)</option>
+        </select>
+      </div>
+      <div class="toggle-row">
+        <span>Hybrid (BM25 + Dense)</span>
+        <input type="checkbox" id="useHybrid" checked />
+      </div>
+      <label>
+        Year (BS)
+        <input type="text" id="filterYear" placeholder="e.g. 2081 or 2082" />
+      </label>
+      <label>
+        Bench Type (इजलास)
+        <select id="filterBench">
+          <option value="">All Benches</option>
+          <option value="पूर्ण इजलास">पूर्ण इजलास</option>
+          <option value="संयुक्त इजलास">संयुक्त इजलास</option>
+          <option value="एकल इजलास">एकल इजलास</option>
+        </select>
+      </label>
+      <label>
+        Top K Results (<span id="topKVal">5</span>)
+        <input type="range" id="topK" min="1" max="15" value="5" oninput="document.getElementById('topKVal').textContent=this.value" />
+      </label>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:6px;">
+      <div style="font-size:11px;color:#94a3b8;font-weight:600;">SAMPLE QUERIES</div>
+      <button class="sample-btn" onclick="sendSample('अंश चलन् र विवाह प्रमाण सम्बन्धी मुद्दामा प्रमाण ऐनको व्यवस्था के छ?')">
+        अंश चलन् र विवाह प्रमाण (२०८१)
+      </button>
+      <button class="sample-btn" onclick="sendSample('अन्तरिम आदेश र कर्मचारी बढुवा विवाद')">
+        अन्तरिम आदेश र कर्मचारी बढुवा विवाद
+      </button>
+      <button class="sample-btn" onclick="sendSample('कसैले मलाई ठगी गर्‍यो र जग्गा हडप्यो भने के कानूनी उपचार पाइन्छ?')">
+        ठगी र जग्गा हडप (Vague Query Demo)
+      </button>
+    </div>
+
+    <div class="sidebar-links">
+      <a href="/docs" target="_blank">Swagger /docs</a>
+      <a href="/metrics" target="_blank">/metrics</a>
+      <a href="/health" target="_blank">/health</a>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <div class="topbar-title" id="topbarTitle">Nepali Legal RAG Chatbot</div>
+        <div class="topbar-sub">Grounded in Supreme Court NKP Verdicts with प्रकरण-level citations & RRF scoring</div>
+      </div>
+    </div>
+
+    <!-- VIEW 1: CHAT -->
+    <section class="view active" id="view-chat">
+      <div class="messages" id="messages">
+        <div class="msg bot">
+          <div class="bubble">नमस्ते! म नेपाल कानून पत्रिका (NKP) सर्वोच्च अदालतका फैसलाहरूमा आधारित कानूनी सहायक हुँ।
+तपाईंले मलाई नेपाली वा मिश्रित भाषामा प्रश्न सोध्न सक्नुहुन्छ (जस्तै: अंश चलन्, विवाह प्रमाण, कर्मचारी बढुवा, अन्तरिम आदेश), र देब्रे पट्टिबाट वर्ष (BS) वा इजलास फिल्टर छान्न सक्नुहुन्छ।</div>
+        </div>
+      </div>
+      <form class="composer" onsubmit="handleSubmit(event)">
+        <textarea id="queryInput" rows="1" placeholder="नेपाली वा अंग्रेजीमा कानूनी प्रश्न लेख्नुहोस्... (Enter to send, Shift+Enter for newline)" onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault(); handleSubmit(event);}"></textarea>
+        <button class="send-btn" id="sendBtn" type="submit">Send</button>
+      </form>
+    </section>
+
+    <!-- VIEW 2: VERDICTS & ERRORS -->
+    <section class="view" id="view-verdicts">
+      <div class="inspector-scroll">
+        <div class="card">
+          <h2>Processed NKP Verdicts (<code>GET /api/v1/verdicts</code>)</h2>
+          <div id="verdictsTable">Loading...</div>
+        </div>
+        <div class="card">
+          <h2>Ingestion Error Log (<code>GET /api/v1/errors</code>)</h2>
+          <div id="errorsTable">Loading...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: ACT <-> NIYAMAWALI LINKS -->
+    <section class="view" id="view-links">
+      <div class="inspector-scroll">
+        <div class="card">
+          <h2>Act ↔ Niyamawali Statute Links (<code>GET /api/v1/links</code>)</h2>
+          <div id="linksTable">Loading...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: HITL REVIEW QUEUE -->
+    <section class="view" id="view-hitl">
+      <div class="inspector-scroll">
+        <div class="card">
+          <h2>Human-in-the-Loop (HITL) Queue (<code>GET /api/v1/review-queue</code>)</h2>
+          <div id="hitlTable">Loading...</div>
+        </div>
+        <div class="card">
+          <h2>Patch & Re-index Document (<code>POST /api/v1/review-queue/{doc_id}/resolve</code>)</h2>
+          <div class="hitl-form">
+            <input type="text" id="hitlDocId" placeholder="doc_id (e.g. nkp-b3d34f8cc343)" />
+            <input type="text" id="hitlField" placeholder="field (e.g. decision_date_bs)" />
+            <input type="text" id="hitlValue" placeholder="corrected value (e.g. २०८१।०९।०४)" />
+            <button class="send-btn" onclick="resolveHitl()">Resolve & Re-index</button>
+          </div>
+          <div id="hitlResult" style="margin-top:10px;font-size:13px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: METRICS & HEALTH -->
+    <section class="view" id="view-metrics">
+      <div class="inspector-scroll">
+        <div class="card">
+          <h2>Health JSON (<code>GET /health</code>)</h2>
+          <pre class="raw-json" id="healthRaw">Loading...</pre>
+        </div>
+        <div class="card">
+          <h2>Prometheus Metrics (<code>GET /metrics</code>)</h2>
+          <pre class="raw-json" id="metricsRaw">Loading...</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    async function loadHealth() {
+      try {
+        const res = await fetch('/health');
+        const h = await res.json();
+        document.getElementById('healthStatus').textContent = h.status.toUpperCase();
+        document.getElementById('healthDot').className = 'dot' + (h.status === 'ok' ? '' : ' degraded');
+        document.getElementById('qCount').textContent = h.indexed_chunks;
+        document.getElementById('bmCount').textContent = h.bm25_chunks;
+        document.getElementById('docCount').textContent = h.processed_docs;
+        document.getElementById('healthRaw').textContent = JSON.stringify(h, null, 2);
+      } catch (e) {
+        document.getElementById('healthStatus').textContent = 'OFFLINE';
+      }
+    }
+
+    function switchView(name, btn) {
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-' + name).classList.add('active');
+      const titles = {
+        chat: 'Nepali Legal RAG Chatbot',
+        verdicts: 'Processed Verdicts & Validation Error Log',
+        links: 'Act ↔ Niyamawali Statute Links',
+        hitl: 'HITL Review Queue Console',
+        metrics: 'System Health & Prometheus Metrics'
+      };
+      document.getElementById('topbarTitle').textContent = titles[name] || 'Console';
+      if (name === 'verdicts') loadVerdictsAndErrors();
+      if (name === 'links') loadLinks();
+      if (name === 'hitl') loadHitl();
+      if (name === 'metrics') loadMetrics();
+    }
+
+    function sendSample(text) {
+      switchView('chat', document.querySelector('.nav-btn'));
+      document.getElementById('queryInput').value = text;
+      handleSubmit(new Event('submit'));
+    }
+
+    function appendUserMsg(text) {
+      const box = document.getElementById('messages');
+      const el = document.createElement('div');
+      el.className = 'msg user';
+      el.innerHTML = `<div class="bubble">${esc(text)}</div>`;
+      box.appendChild(el);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function appendBotMsg(data, mode) {
+      const box = document.getElementById('messages');
+      const el = document.createElement('div');
+      el.className = 'msg bot';
+
+      const interp = data.query_interpretation || {};
+      const concepts = (interp.legal_concepts || []).map(c => `<span class="chip">${esc(c)}</span>`).join('');
+      const glossaryChip = interp.used_glossary ? `<span class="chip glossary">Glossary Expanded</span>` : '';
+      const sourceBadge = data.answer_source ? `<span class="chip ok">${esc(data.answer_source)}</span>` : '';
+
+      const answerText = mode === 'chat'
+        ? data.answer
+        : `Found ${data.results.length} matching chunks (from ${data.total_candidates} candidates).`;
+
+      const cards = (data.results || []).map(hit => {
+        const cit = hit.citation || {};
+        const c = hit.case || {};
+        const caseNos = (c.case_numbers || []).join(', ') || cit.doc_id;
+        const paraLabel = cit.paragraph_no > 0 ? `प्रकरण ${cit.paragraph_no}` : (cit.kind || 'chunk');
+        const acts = (hit.referenced_acts || []).slice(0, 4).map(a => `<span class="chip">${esc(a)}</span>`).join('');
+        return `
+          <div class="cite-card">
+            <div class="cite-head">
+              <span>#${hit.rank} · ${esc(c.case_type || 'फैसला')} (${esc(caseNos)}) · ${esc(paraLabel)} · पृष्ठ ${esc(cit.page)}</span>
+              <div class="scores">
+                <span class="score-tag">RRF: ${hit.rrf_score}</span>
+                <span class="score-tag">Dense: ${hit.dense_score}</span>
+                <span class="score-tag">BM25: ${hit.bm25_score}</span>
+              </div>
+            </div>
+            <div style="font-size:12px;color:#475569;">
+              मिति: ${esc(c.decision_date_bs || 'N/A')} | इजलास: ${esc(c.bench_type || 'N/A')} |
+              <a href="${esc(cit.source_url || '#')}" target="_blank" style="color:#0f766e;">Source PDF</a>
+            </div>
+            <div class="cite-text">${esc(hit.chunk_text)}</div>
+            ${acts ? `<div class="interp-bar">${acts}</div>` : ''}
+            ${hit.relevant_facts ? `<details><summary>सम्बद्ध तथ्य (Relevant Facts)</summary><div class="facts-box">${esc(hit.relevant_facts)}</div></details>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      el.innerHTML = `
+        <div class="bubble">${esc(answerText)}</div>
+        <div class="interp-bar">
+          ${sourceBadge}
+          ${glossaryChip}
+          ${interp.formal_query ? `<span class="chip">Formal: ${esc(interp.formal_query)}</span>` : ''}
+          ${concepts}
+        </div>
+        <div class="citations-grid">${cards}</div>
+      `;
+      box.appendChild(el);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function handleSubmit(e) {
+      if (e) e.preventDefault();
+      const input = document.getElementById('queryInput');
+      const query = input.value.trim();
+      if (!query) return;
+
+      const btn = document.getElementById('sendBtn');
+      const mode = document.getElementById('endpointMode').value;
+      const endpoint = mode === 'chat' ? '/api/v1/verdicts/chat' : '/api/v1/verdicts/search';
+
+      const filters = {};
+      const yr = document.getElementById('filterYear').value.trim();
+      const bench = document.getElementById('filterBench').value;
+      if (yr) filters.year_bs = yr;
+      if (bench) filters.bench_type = bench;
+
+      const payload = {
+        query,
+        top_k: parseInt(document.getElementById('topK').value, 10) || 5,
+        use_hybrid: document.getElementById('useHybrid').checked,
+        filters: Object.keys(filters).length ? filters : null
+      };
+
+      appendUserMsg(query);
+      input.value = '';
+      btn.disabled = true;
+      btn.textContent = 'Thinking...';
+
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || JSON.stringify(data));
+        appendBotMsg(data, mode);
+      } catch (err) {
+        const box = document.getElementById('messages');
+        const el = document.createElement('div');
+        el.className = 'msg bot';
+        el.innerHTML = `<div class="bubble" style="border-color:#fca5a5;background:#fef2f2;color:#991b1b;">Error: ${esc(err.message)}</div>`;
+        box.appendChild(el);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Send';
+      }
+    }
+
+    async function loadVerdictsAndErrors() {
+      const [vRes, eRes] = await Promise.all([fetch('/api/v1/verdicts'), fetch('/api/v1/errors')]);
+      const vData = await vRes.json();
+      const eData = await eRes.json();
+
+      const vRows = (vData.documents || []).map(d => `
+        <tr>
+          <td><code>${esc(d.doc_id)}</code></td>
+          <td>${esc(d.case_type)}</td>
+          <td>${esc((d.case_numbers || []).join(', '))}</td>
+          <td>${esc(d.decision_date_bs || 'N/A')}</td>
+          <td>${esc(d.bench_type || '')}</td>
+          <td>${d.paragraphs_count} / ${d.chunks_count}</td>
+          <td>${d.confidence}</td>
+          <td><span class="badge ${esc(d.validation_status)}">${esc(d.validation_status)}</span></td>
+        </tr>
+      `).join('');
+      document.getElementById('verdictsTable').innerHTML = `
+        <table>
+          <thead><tr><th>Doc ID</th><th>Type</th><th>Case Nos</th><th>Date (BS)</th><th>Bench</th><th>प्रकरण / Chunks</th><th>Conf</th><th>Status</th></tr></thead>
+          <tbody>${vRows || '<tr><td colspan="8">No documents processed.</td></tr>'}</tbody>
+        </table>
+      `;
+
+      const eRows = (eData.errors || []).map(err => `
+        <tr>
+          <td><code>${esc(err.doc_id)}</code></td>
+          <td><strong>${esc(err.rule_id)}</strong></td>
+          <td><span class="badge ${esc(err.severity)}">${esc(err.severity)}</span></td>
+          <td>${esc((err.fields || []).join(', '))}</td>
+          <td>${esc(err.message)}</td>
+        </tr>
+      `).join('');
+      document.getElementById('errorsTable').innerHTML = `
+        <p style="font-size:12px;color:#475569;">Documents: ${eData.summary?.documents ?? 0} | Total Errors: ${eData.summary?.errors ?? 0}</p>
+        <table>
+          <thead><tr><th>Doc ID</th><th>Rule</th><th>Severity</th><th>Fields</th><th>Message</th></tr></thead>
+          <tbody>${eRows || '<tr><td colspan="5">No errors logged.</td></tr>'}</tbody>
+        </table>
+      `;
+    }
+
+    async function loadLinks() {
+      const res = await fetch('/api/v1/links');
+      const data = await res.json();
+      const rows = (data.links || []).map(l => `
+        <tr>
+          <td>${esc(l.act_title)}</td>
+          <td>${esc(l.rules_title)}</td>
+          <td><code>${esc(l.method)}</code></td>
+          <td>${l.score}</td>
+          <td>${esc(l.evidence_span)}</td>
+          <td><span class="badge ${l.status === 'confirmed' ? 'passed' : 'medium'}">${esc(l.status)}</span></td>
+        </tr>
+      `).join('');
+      document.getElementById('linksTable').innerHTML = `
+        <table>
+          <thead><tr><th>Act (ऐन)</th><th>Rules (नियमावली)</th><th>Method</th><th>Score</th><th>Evidence</th><th>Status</th></tr></thead>
+          <tbody>${rows || '<tr><td colspan="6">No links found.</td></tr>'}</tbody>
+        </table>
+      `;
+    }
+
+    async function loadHitl() {
+      const res = await fetch('/api/v1/review-queue');
+      const data = await res.json();
+      const rows = (data.items || []).map(it => `
+        <tr>
+          <td><code>${esc(it.doc_id)}</code></td>
+          <td><span class="badge ${it.status === 'resolved' ? 'passed' : 'medium'}">${esc(it.status)}</span></td>
+          <td>${it.open_items} / ${it.total_items}</td>
+          <td><code>${esc(it.path)}</code></td>
+        </tr>
+      `).join('');
+      document.getElementById('hitlTable').innerHTML = `
+        <table>
+          <thead><tr><th>Doc ID</th><th>Status</th><th>Open / Total</th><th>Queue File</th></tr></thead>
+          <tbody>${rows || '<tr><td colspan="4">Queue empty.</td></tr>'}</tbody>
+        </table>
+      `;
+    }
+
+    async function resolveHitl() {
+      const docId = document.getElementById('hitlDocId').value.trim();
+      const field = document.getElementById('hitlField').value.trim();
+      const value = document.getElementById('hitlValue').value.trim();
+      const out = document.getElementById('hitlResult');
+      if (!docId || !field || !value) {
+        out.textContent = 'Please fill doc_id, field, and value.';
+        return;
+      }
+      out.textContent = 'Resolving...';
+      try {
+        const res = await fetch(`/api/v1/review-queue/${encodeURIComponent(docId)}/resolve`, {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({field, value, rechunk_and_reindex: true})
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || JSON.stringify(data));
+        out.innerHTML = `<pre class="raw-json">${esc(JSON.stringify(data, null, 2))}</pre>`;
+        loadHitl();
+        loadHealth();
+      } catch (e) {
+        out.textContent = 'Error: ' + e.message;
+      }
+    }
+
+    async function loadMetrics() {
+      loadHealth();
+      const res = await fetch('/metrics');
+      document.getElementById('metricsRaw').textContent = await res.text();
+    }
+
+    loadHealth();
+  </script>
+</body>
+</html>

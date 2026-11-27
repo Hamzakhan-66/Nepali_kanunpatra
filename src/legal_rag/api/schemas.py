@@ -76,3 +76,27 @@ class HealthResponse(BaseModel):
     indexed_chunks: int
     bm25_chunks: int
     processed_docs: int
+
+
+class ChatRequest(BaseModel):
+    query: str = Field(..., min_length=1, max_length=1000, description="User legal question in Nepali or English")
+    top_k: int = Field(default=5, ge=1, le=20)
+    filters: Optional[SearchFilters] = None
+    use_hybrid: bool = Field(default=True)
+    generate_answer: bool = Field(default=True, description="Synthesize grounded answer from retrieved chunks")
+
+
+class ChatResponse(BaseModel):
+    query: str
+    answer: str
+    answer_source: str = "extractive_fallback"  # gemini_grounded | extractive_fallback | search_only
+    query_interpretation: QueryInterpretation
+    results: List[SearchResultItem] = Field(default_factory=list)
+    total_candidates: int = 0
+
+
+class ResolveReviewRequest(BaseModel):
+    field: str = Field(..., min_length=1)
+    value: str = Field(..., min_length=1)
+    rechunk_and_reindex: bool = Field(default=True)
+

@@ -69,6 +69,10 @@ def test_search_api_end_to_end_smoke(tmp_path) -> None:
     )
 
     with TestClient(app) as client:
+        ui = client.get("/")
+        assert ui.status_code == 200
+        assert "Nepali Legal RAG" in ui.text
+
         h = client.get("/health")
         assert h.status_code == 200
         assert h.json()["status"] == "ok"
@@ -90,6 +94,28 @@ def test_search_api_end_to_end_smoke(tmp_path) -> None:
         top = body["results"][0]
         assert top["citation"]["doc_id"] == "nkp-smoke001"
         assert top["case"]["decision_date_bs"] == "2080-05-12"
+
+        chat = client.post(
+            "/api/v1/verdicts/chat",
+            json={
+                "query": "अन्तरिम आदेश जारी हुने आधार के हुन्?",
+                "top_k": 3,
+                "use_hybrid": True,
+            },
+        )
+        assert chat.status_code == 200
+        chat_body = chat.json()
+        assert chat_body["answer"]
+        assert chat_body["answer_source"] == "extractive_fallback"
+        assert len(chat_body["results"]) >= 1
+
+        verdicts = client.get("/api/v1/verdicts")
+        assert verdicts.status_code == 200
+        assert len(verdicts.json()["documents"]) == 1
+
+        assert client.get("/api/v1/errors").status_code == 200
+        assert client.get("/api/v1/links").status_code == 200
+        assert client.get("/api/v1/review-queue").status_code == 200
 
         # Invalid top_k returns 422
         bad = client.post("/api/v1/verdicts/search", json={"query": "अन्तरिम आदेश", "top_k": 100})
