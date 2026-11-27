@@ -1,0 +1,170 @@
+{
+  "generated_at": "2026-11-27T08:32:55.239049+00:00",
+  "summary": {
+    "documents": 1,
+    "errors": 8,
+    "by_severity": {
+      "high": 5,
+      "medium": 3,
+      "low": 0
+    }
+  },
+  "errors": [
+    {
+      "error_id": "4ed50bd0-b32a-459d-809c-de146f100a3b",
+      "doc_id": "nkp-sample000001-fault-demo",
+      "rule_id": "OCR_RECITATION",
+      "error_type": "ocr",
+      "severity": "high",
+      "page": 1,
+      "fields": [
+        "pages[1].finish_reason"
+      ],
+      "expected": "STOP",
+      "found": "RECITATION",
+      "message": "Page 1 ended with non-normal finish_reason=RECITATION.",
+      "remediation": {
+        "action": "retry_L3_or_L4",
+        "status": "pending"
+      },
+      "detected_at": "2026-11-27T08:32:55.238694+00:00"
+    },
+    {
+      "error_id": "0532dc03-004f-45ff-b228-9d968b655cb2",
+      "doc_id": "nkp-sample000001-fault-demo",
+      "rule_id": "OCR_EMPTY_PAGE",
+      "error_type": "ocr",
+      "severity": "high",
+      "page": 1,
+      "fields": [
+        "pages[1].text"
+      ],
+      "expected": ">= 30 chars",
+      "found": "0 chars",
+      "message": "Page 1 OCR output is blank or nearly empty.",
+      "remediation": {
+        "action": "retry_next_ocr_level",
+        "status": "pending"
+      },
+      "detected_at": "2026-11-27T08:32:55.238726+00:00"
+    },
+    {
+      "error_id": "abbe1abe-802b-46c2-9a3a-e101417ab44d",
+      "doc_id": "nkp-sample000001-fault-demo",
+      "rule_id": "DATE_INVALID_BS",
+      "error_type": "numeric",
+      "severity": "high",
+      "page": 1,
+      "fields": [
+        "metadata.decision_date_bs"
+      ],
+      "expected": "valid BS calendar date (1990-2100)",
+      "found": "२०८०।१५।४०",
+      "message": "BS month 15 not in 1..12",
+      "remediation": {
+        "action": "reocr_header_strip_or_hitl",
+        "status": "pending"
+      },
+      "detected_at": "2026-11-27T08:32:55.238828+00:00"
+    },
+    {
+      "error_id": "e7be6158-75bc-4065-a17c-355a40671491",
+      "doc_id": "nkp-sample000001-fault-demo",
+      "rule_id": "BENCH_COUNT_MISMATCH",
+      "error_type": "metadata",
+      "severity": "medium",
+      "page": 1,
+      "fields": [
+        "metadata.bench.judges",
+        "metadata.bench.bench_type"
+      ],
+      "expected": ">= 2 judges for संयुक्त इजलास",
+      "found": "1 judge(s)",
+      "message": "Bench type 'संयुक्त इजलास' expects >=2 judges, found 1.",
+      "remediation": {
+        "action": "queue_hitl",
+        "status": "pending"
+      },
+      "detected_at": "2026-11-27T08:32:55.238965+00:00"
+    },
+    {
+      "error_id": "3fe426fa-82ba-49d0-bcd8-bef7cca7973a",
+      "doc_id": "nkp-sample000001-fault-demo",
+      "rule_id": "FACTS_MISSING",
+      "error_type": "structural",
+      "severity": "high",
+      "page": 1,
+      "fields": [
+        "content.facts"
+      ],
+      "expected": ">= 80 chars in तथ्य/facts section",
+      "found": "0 chars",
+      "message": "Facts section (तथ्य) missing or too short.",
+      "remediation": {
+        "action": "rerun_section_parser",
+        "status": "pending"
+      },
+      "detected_at": "2026-11-27T08:32:55.238979+00:00"
+    },
+    {
+      "error_id": "afe88484-4981-4612-bc0c-ee251ef75a16",
+      "doc_id": "nkp-sample000001-fault-demo",
+      "rule_id": "HOLDING_MISSING",
+      "error_type": "structural",
+      "severity": "high",
+      "page": null,
+      "fields": [
+        "content.holding"
+      ],
+      "expected": ">= 80 chars in ठहर/holding section",
+      "found": "7 chars",
+      "message": "Holding section (ठहर/निर्णय) missing or too short.",
+      "remediation": {
+        "action": "rerun_section_parser",
+        "status": "pending"
+      },
+      "detected_at": "2026-11-27T08:32:55.238988+00:00"
+    },
+    {
+      "error_id": "661a13dc-228f-41f0-8b33-e7895a51ee2a",
+      "doc_id": "nkp-sample000001-fault-demo",
+      "rule_id": "PARAGRAPH_GAP",
+      "error_type": "structural",
+      "severity": "medium",
+      "page": 3,
+      "fields": [
+        "paragraphs[1]"
+      ],
+      "expected": "2",
+      "found": "3 (missing [2])",
+      "message": "Paragraph numbering jumped from 1 to 3.",
+      "remediation": {
+        "action": "retry_L3_page",
+        "status": "pending"
+      },
+      "detected_at": "2026-11-27T08:32:55.239005+00:00"
+    },
+    {
+      "error_id": "00df5754-80d4-4593-9fa8-72b7e16de05b",
+      "doc_id": "nkp-sample000001-fault-demo",
+      "rule_id": "PAGE_COUNT_MISMATCH",
+      "error_type": "structural",
+      "severity": "medium",
+      "page": null,
+      "fields": [
+        "extraction.pages",
+        "source.page_count"
+      ],
+      "expected": "3",
+      "found": "1",
+      "message": "OCR'd page count (1) != PDF page count (3).",
+      "remediation": {
+        "action": "reprocess_pdf",
+        "status": "pending"
+      },
+      "detected_at": "2026-11-27T08:32:55.239015+00:00"
+    }
+  ],
+  "injected_faults": true,
+  "note": "Synthetic fault-injection demonstration log; not real document errors."
+}
