@@ -48,7 +48,7 @@ Copy `.env.example` to `.env` and fill in your key:
 | Variable | Default | Description |
 |---|---|---|
 | `GEMINI_API_KEY` | *(required for live OCR/embed)* | Google AI Studio API key |
-| `GEMINI_MODEL` | `gemini-2.5-flash` | Gemini VLM/LLM model name |
+| `GEMINI_MODEL` | `gemini-3.8-flash` | Gemini VLM/LLM model name |
 | `GEMINI_EMBED_MODEL` | `gemini-embedding-001` | Gemini multilingual embedding model |
 | `GEMINI_RPM` | `8` | Free-tier requests-per-minute cap |
 | `OCR_MAX_PAGES` | `8` | Max pages per PDF per run (`0` = all pages; full NKP issues are 170–212 pages) |
@@ -166,3 +166,4 @@ PYTHONPATH=src python -m legal_rag.remediation.review resolve <doc_id> \
 1. **NKP PDF Hosting & Issue Length:** Links on `nkp.gov.np/nkppdf` (`nkp.gov.np//publication/materials/*.pdf`) currently return HTTP 404 and resolve via `supremecourt.gov.np/publication/materials/*.pdf`, and NKP portals use an F5 WAF that rejects minimal non-browser `User-Agent` headers. Additionally, published PDFs are full monthly volumes (170–212 pages) with Kantipur/Preeti legacy-font mojibake in their text layer; `find_first_verdict_page()` skips the front-matter/TOC and `OCR_MAX_PAGES` bounds free-tier Gemini OCR per run.
 2. **Gemini API Key Required for Live OCR & Dense Indexing:** Without `GEMINI_API_KEY`, Gemini OCR (`L1–L3`) and Gemini embeddings are skipped, causing scanned/mojibake PDFs to fall through to Tesseract (`L4`) or the HITL quarantine queue (`L5`).
 3. **Embedding Dimension Coupling:** `HashMockEmbedder` (128-dim, for offline tests) and `gemini-embedding-001` use different vector dimensions; do not mix them in the same Qdrant collection.
+
