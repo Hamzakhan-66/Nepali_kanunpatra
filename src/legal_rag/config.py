@@ -62,8 +62,9 @@ class Settings(BaseSettings):
 
     # Retrieval
     rrf_k: int = Field(default=60, alias="RRF_K")
-    retrieval_candidate_n: int = Field(default=50, alias="RETRIEVAL_CANDIDATE_N")
+    retrieval_candidate_n: int = Field(default=20, alias="RETRIEVAL_CANDIDATE_N")
     max_chunks_per_doc: int = Field(default=3, alias="MAX_CHUNKS_PER_DOC")
+    rewrite_timeout_s: float = Field(default=2.0, alias="REWRITE_TIMEOUT_S")
 
     # Logging
     log_level: str = Field(default="INFO", alias="LOG_LEVEL")

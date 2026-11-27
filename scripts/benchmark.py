@@ -15,6 +15,7 @@ from fastapi.testclient import TestClient
 
 from legal_rag.api.main import create_app
 from legal_rag.config import Settings
+from legal_rag.retrieval.query_rewrite import clear_rewrite_memory_cache
 
 GOLDEN_QUERIES: List[Dict[str, Any]] = [
     # 5 precise legal queries
@@ -50,6 +51,7 @@ def run_benchmark(
 ) -> Dict[str, Any]:
     settings = Settings()
     if clear_caches:
+        clear_rewrite_memory_cache()
         for p in (settings.query_rewrite_cache_path,):
             if p.exists():
                 p.unlink()

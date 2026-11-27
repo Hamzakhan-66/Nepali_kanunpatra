@@ -33,6 +33,7 @@ from legal_rag.remediation.review_queue import (
     show_review_item,
 )
 from legal_rag.retrieval.hybrid import HybridRetriever
+from legal_rag.retrieval.query_rewrite import DEFAULT_WARMUP_QUERIES, prewarm_rewrite_cache
 
 logger = logging.getLogger(__name__)
 
@@ -178,7 +179,21 @@ def create_app(
         else:
             cfg = settings or get_settings()
             app_inst.state.rag = _build_default_state(cfg)
-        yield
+            try:
+                prewarm_rewrite_cache(
+                    DEFAULT_WARMUP_QUERIES,
+                    gemini=app_inst.state.rag.gemini,
+                    settings=cfg,
+                )
+            except Exception as exc:  # noqa: BLE001
+                logger.warning("Rewrite cache warmup skipped: %s", exc)
+        try:
+            yield
+        finally:
+            try:
+                app_inst.state.rag.retriever.close()
+            except Exception:  # noqa: BLE001
+                pass
 
     app = FastAPI(
         title="Nepali Legal RAG API (NKP Verdicts)",
