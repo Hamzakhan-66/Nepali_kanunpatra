@@ -337,7 +337,14 @@
     ],
     "confidence": 0.94,
     "validation_status": "passed",
-    "remediation_history": []
+    "remediation_history": [],
+    "timings_ms": {
+      "pdf_rasterize": 109.65,
+      "ocr_doc": 229.66,
+      "parse_doc": 53.05,
+      "validate_remediate": 10.11,
+      "chunk_doc": 3.96
+    }
   },
   "chunks": [
     {

@@ -96,18 +96,7 @@
     "devanagari_ratio": 0.9991146525011066,
     "needs_review": false,
     "fail_reasons": [],
-    "attempts": [
-      {
-        "level": "L1",
-        "model": "gemini-3-flash-preview",
-        "finish_reason": "STOP",
-        "prompt_tokens": 1234,
-        "candidate_tokens": 884,
-        "devanagari_ratio": 0.9991,
-        "failed": false,
-        "fail_reasons": []
-      }
-    ]
+    "attempts": []
   },
   {
     "doc_id": "nkp-85e4ebefc113",
@@ -118,18 +107,7 @@
     "devanagari_ratio": 1.0,
     "needs_review": false,
     "fail_reasons": [],
-    "attempts": [
-      {
-        "level": "L1",
-        "model": "gemini-3-flash-preview",
-        "finish_reason": "STOP",
-        "prompt_tokens": 1234,
-        "candidate_tokens": 872,
-        "devanagari_ratio": 1.0,
-        "failed": false,
-        "fail_reasons": []
-      }
-    ]
+    "attempts": []
   },
   {
     "doc_id": "nkp-85e4ebefc113",
@@ -140,18 +118,7 @@
     "devanagari_ratio": 0.9991285403050109,
     "needs_review": false,
     "fail_reasons": [],
-    "attempts": [
-      {
-        "level": "L1",
-        "model": "gemini-3-flash-preview",
-        "finish_reason": "STOP",
-        "prompt_tokens": 1234,
-        "candidate_tokens": 874,
-        "devanagari_ratio": 0.9991,
-        "failed": false,
-        "fail_reasons": []
-      }
-    ]
+    "attempts": []
   },
   {
     "doc_id": "nkp-85e4ebefc113",
@@ -162,17 +129,6 @@
     "devanagari_ratio": 0.9911717495987159,
     "needs_review": false,
     "fail_reasons": [],
-    "attempts": [
-      {
-        "level": "L1",
-        "model": "gemini-3-flash-preview",
-        "finish_reason": "STOP",
-        "prompt_tokens": 1234,
-        "candidate_tokens": 985,
-        "devanagari_ratio": 0.9912,
-        "failed": false,
-        "fail_reasons": []
-      }
-    ]
+    "attempts": []
   }
 ]

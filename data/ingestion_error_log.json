@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-27T13:27:49.377458+00:00",
+  "generated_at": "2026-11-27T17:50:29.512266+00:00",
   "summary": {
     "documents": 2,
     "errors": 2,
@@ -11,7 +11,7 @@
   },
   "errors": [
     {
-      "error_id": "0822df42-4970-4e33-b2c7-badbadacf539",
+      "error_id": "c9f36943-4171-49e3-b1e4-0f4a2039b7fc",
       "doc_id": "nkp-85e4ebefc113",
       "rule_id": "CITATION_UNPARSEABLE",
       "error_type": "structural",
@@ -27,10 +27,10 @@
         "action": "ignore_or_enrich",
         "status": "pending"
       },
-      "detected_at": "2026-11-27T13:27:49.368187+00:00"
+      "detected_at": "2026-11-27T17:50:29.506379+00:00"
     },
     {
-      "error_id": "8b33d432-5569-4e66-8241-9f9957308dbc",
+      "error_id": "eb83ac24-3389-4634-af2b-aaeb1c5b72ba",
       "doc_id": "nkp-85e4ebefc113",
       "rule_id": "CITATION_UNPARSEABLE",
       "error_type": "structural",
@@ -46,7 +46,7 @@
         "action": "ignore_or_enrich",
         "status": "pending"
       },
-      "detected_at": "2026-11-27T13:27:49.368206+00:00"
+      "detected_at": "2026-11-27T17:50:29.506390+00:00"
     }
   ]
 }

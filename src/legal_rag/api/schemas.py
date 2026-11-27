@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import List, Optional
+from typing import Dict, List, Optional
 
 from pydantic import BaseModel, Field
 
@@ -21,6 +21,9 @@ class SearchRequest(BaseModel):
     top_k: int = Field(default=5, ge=1, le=50, description="Maximum number of results to return (1-50)")
     filters: Optional[SearchFilters] = None
     use_hybrid: bool = Field(default=True, description="True for BM25 + dense RRF; False for dense-only")
+    debug: bool = Field(default=False, description="Include per-stage latency breakdown in timings_ms")
+    expand_context: bool = Field(default=False, description="Include neighbor paragraphs when available")
+    max_chars: Optional[int] = Field(default=None, ge=50, le=10000, description="Optional trim length for chunk_text")
 
 
 class QueryInterpretation(BaseModel):
@@ -68,6 +71,7 @@ class SearchResponse(BaseModel):
     query_interpretation: QueryInterpretation
     results: List[SearchResultItem] = Field(default_factory=list)
     total_candidates: int = 0
+    timings_ms: Optional[Dict[str, float]] = None
 
 
 class HealthResponse(BaseModel):

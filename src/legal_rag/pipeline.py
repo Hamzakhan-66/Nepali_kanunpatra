@@ -25,6 +25,7 @@ from legal_rag.parsing.metadata import extract_metadata_regex
 from legal_rag.parsing.sections import parse_sections
 from legal_rag.remediation.ladder import run_remediation_ladder
 from legal_rag.scraper.nkp_scraper import SourceDocument, scrape_nkp_pdfs
+from legal_rag.utils.timing import timed_stage
 from legal_rag.validation.error_log import write_error_log
 from legal_rag.validation.rules import ErrorRecord, validate_document
 
@@ -141,16 +142,18 @@ def run_pipeline(
         pdf_path = Path(src.pdf_path)
         logger.info("Processing %s (%s, %d pages)", src.doc_id, pdf_path.name, src.page_count)
 
+        doc_timings: Dict[str, float] = {}
         # 2. Page extraction & rasterization
         effective_limit = max_pages_per_doc if max_pages_per_doc is not None else settings.ocr_max_pages
         start_page = find_first_verdict_page(pdf_path) if (effective_limit and effective_limit > 0) else 1
-        assets = extract_pdf_pages(
-            pdf_path,
-            doc_id=src.doc_id,
-            settings=settings,
-            max_pages=effective_limit if effective_limit and effective_limit > 0 else None,
-            start_page=start_page,
-        )
+        with timed_stage("pdf_rasterize", doc_timings, log=True):
+            assets = extract_pdf_pages(
+                pdf_path,
+                doc_id=src.doc_id,
+                settings=settings,
+                max_pages=effective_limit if effective_limit and effective_limit > 0 else None,
+                start_page=start_page,
+            )
         if effective_limit and effective_limit > 0:
             src_effective = SourceDocument(
                 doc_id=src.doc_id,
@@ -166,29 +169,34 @@ def run_pipeline(
         assets_by_num = {a.page_num: a.image_path for a in assets}
 
         # 3. Resilient OCR
-        ocr_results = ocr_document(
-            assets,
-            gemini=gemini,
-            settings=settings,
-            prefer_text_layer=prefer_text_layer,
-        )
+        with timed_stage("ocr_doc", doc_timings, log=True):
+            ocr_results = ocr_document(
+                assets,
+                gemini=gemini,
+                settings=settings,
+                prefer_text_layer=prefer_text_layer,
+            )
 
         # 4. Hybrid structure parsing
-        doc = build_processed_document(
-            source=src_effective,
-            ocr_results=ocr_results,
-            gemini=gemini,
-            settings=settings,
-            page_assets_by_num=assets_by_num,
-        )
+        with timed_stage("parse_doc", doc_timings, log=True):
+            doc = build_processed_document(
+                source=src_effective,
+                ocr_results=ocr_results,
+                gemini=gemini,
+                settings=settings,
+                page_assets_by_num=assets_by_num,
+            )
 
         # 5. Validation + automated remediation ladder + HITL queue
-        doc, doc_errors = run_remediation_ladder(doc, gemini=gemini, settings=settings)
+        with timed_stage("validate_remediate", doc_timings, log=True):
+            doc, doc_errors = run_remediation_ladder(doc, gemini=gemini, settings=settings)
         all_errors.extend(doc_errors)
 
         # 6. Chunking (always store chunks on processed JSON; quarantine gate applies before indexing)
-        chunks = chunk_verdict_document(doc, settings=settings)
+        with timed_stage("chunk_doc", doc_timings, log=True):
+            chunks = chunk_verdict_document(doc, settings=settings)
         doc["chunks"] = chunks
+        doc["extraction"]["timings_ms"] = doc_timings
 
         proc_path = settings.processed_dir / f"{src.doc_id}.json"
         proc_path.write_text(json.dumps(doc, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -233,11 +241,14 @@ def run_pipeline(
             logger.warning("GEMINI_API_KEY not set; skipping Qdrant dense embedding step.")
 
         if embedder is not None:
-            vectors = embedder.embed_documents([c["embedded_text"] for c in indexable_chunks])
+            index_timings: Dict[str, float] = {}
+            with timed_stage("embed_batch", index_timings, log=True):
+                vectors = embedder.embed_documents([c["embedded_text"] for c in indexable_chunks])
             store = QdrantVerdictStore(settings=settings)
             if not store.wait_until_ready(timeout_sec=60):
                 raise RuntimeError(f"Qdrant at {settings.qdrant_url} did not become ready in time.")
-            indexed_count = store.upsert_chunks(indexable_chunks, vectors)
+            with timed_stage("qdrant_upsert", index_timings, log=True):
+                indexed_count = store.upsert_chunks(indexable_chunks, vectors)
 
     # 9. Act <-> Niyamawali linking prototype
     links = generate_act_rule_links(settings=settings)

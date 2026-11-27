@@ -56,7 +56,7 @@
       "rules_id": "doc-rule-7",
       "rules_title": "सेवा ऐन तथा निजामती सेवा नियमावली",
       "method": "fuzzy_char_tfidf",
-      "score": 0.8331,
+      "score": 0.8328,
       "evidence_span": "base_sim(निजामती सेवा <-> सेवा तथा निजामती सेवा)=0.83",
       "status": "confirmed"
     },

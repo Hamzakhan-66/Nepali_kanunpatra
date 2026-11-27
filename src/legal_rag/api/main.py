@@ -4,11 +4,12 @@ from __future__ import annotations
 
 import json
 import logging
+import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from fastapi import FastAPI, HTTPException, Response
+from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import HTMLResponse
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
 
@@ -189,6 +190,15 @@ def create_app(
         lifespan=lifespan,
     )
 
+    @app.middleware("http")
+    async def process_time_middleware(request: Request, call_next):
+        t0 = time.perf_counter()
+        response = await call_next(request)
+        elapsed_ms = (time.perf_counter() - t0) * 1000.0
+        response.headers["X-Process-Time-ms"] = f"{elapsed_ms:.2f}"
+        logger.info("http method=%s path=%s status=%d duration_ms=%.2f", request.method, request.url.path, response.status_code, elapsed_ms)
+        return response
+
     @app.get("/", response_class=HTMLResponse, include_in_schema=False)
     def ui_home() -> HTMLResponse:
         if not STATIC_INDEX_PATH.exists():
@@ -233,6 +243,7 @@ def create_app(
                     top_k=req.top_k,
                     filters=filters_dict,
                     use_hybrid=req.use_hybrid,
+                    debug=req.debug,
                 )
             except Exception as exc:  # noqa: BLE001
                 logger.exception("Search failed: %s", exc)
