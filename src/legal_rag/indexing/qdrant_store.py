@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import time
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from qdrant_client import QdrantClient, models
@@ -59,9 +60,36 @@ class QdrantVerdictStore:
         else:
             self.client = QdrantClient(url=self.settings.qdrant_url)
 
+    def wait_until_ready(self, timeout_sec: int = 60, poll_interval: float = 2.0) -> bool:
+        """Wait for Qdrant server to respond before indexing."""
+        if self.settings.qdrant_local_path:
+            return True
+        deadline = time.monotonic() + timeout_sec
+        while time.monotonic() < deadline:
+            if self.is_healthy():
+                return True
+            time.sleep(poll_interval)
+        return self.is_healthy()
+
     def ensure_collection(self, vector_dim: int) -> None:
         """Create the verdict_chunks collection and keyword payload indexes if missing."""
         existing = [c.name for c in self.client.get_collections().collections]
+        if self.collection_name in existing:
+            try:
+                info = self.client.get_collection(self.collection_name)
+                cur_size = info.config.params.vectors.size
+                if cur_size and int(cur_size) != int(vector_dim):
+                    logger.warning(
+                        "Recreating Qdrant collection %s due to vector dim change (%s -> %s)",
+                        self.collection_name,
+                        cur_size,
+                        vector_dim,
+                    )
+                    self.client.delete_collection(self.collection_name)
+                    existing.remove(self.collection_name)
+            except Exception as exc:  # noqa: BLE001
+                logger.debug("Could not inspect collection vector size: %s", exc)
+
         if self.collection_name not in existing:
             self.client.create_collection(
                 collection_name=self.collection_name,

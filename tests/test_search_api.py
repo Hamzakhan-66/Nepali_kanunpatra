@@ -53,6 +53,8 @@ def test_search_api_end_to_end_smoke(tmp_path) -> None:
     vectors = embedder.embed_documents([c["embedded_text"] for c in chunks])
 
     qdrant = QdrantVerdictStore(settings=settings, client=QdrantClient(":memory:"))
+    # Verify vector dimension mismatch triggers clean collection recreation
+    qdrant.ensure_collection(vector_dim=64)
     qdrant.upsert_chunks(chunks, vectors)
     bm25 = BM25Index(chunks)
     retriever = HybridRetriever(

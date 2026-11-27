@@ -235,6 +235,8 @@ def run_pipeline(
         if embedder is not None:
             vectors = embedder.embed_documents([c["embedded_text"] for c in indexable_chunks])
             store = QdrantVerdictStore(settings=settings)
+            if not store.wait_until_ready(timeout_sec=60):
+                raise RuntimeError(f"Qdrant at {settings.qdrant_url} did not become ready in time.")
             indexed_count = store.upsert_chunks(indexable_chunks, vectors)
 
     # 9. Act <-> Niyamawali linking prototype

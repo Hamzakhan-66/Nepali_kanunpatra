@@ -83,15 +83,38 @@ cp .env.example .env
 
 ## Quick Start
 
-### Option 1: Docker Compose (Recommended)
+### Option 1: Single-Command Docker Startup (Recommended)
+
+Clone the repository and start the entire stack (**Qdrant + Ingestion Pipeline + Chatbot & API**) in **one command**:
 
 ```bash
-cp .env.example .env
-# Add GEMINI_API_KEY=... to .env
+git clone https://github.com/Hamzakhan-66/Nepali_kanunpatra.git
+cd Nepali_kanunpatra
+
+# With your Gemini API key (recommended for live Gemini embeddings & chat synthesis):
+GEMINI_API_KEY="your_gemini_api_key" docker compose up --build
+```
+
+Or copy `.env.example` to `.env` once (`cp .env.example .env`), add `GEMINI_API_KEY=...`, and run:
+
+```bash
 docker compose up --build
 ```
 
-This starts `qdrant` (`6333`), runs `pipeline` (`python -m legal_rag.pipeline run --all`) once, and launches `api` on `http://localhost:8000`.
+> **Works even without `.env`:** `docker-compose.yml` safely defaults environment variables if `.env` is absent and falls back to offline mock embeddings + BM25 lexical search when `GEMINI_API_KEY` is empty.
+
+#### Single-Container Alternative (`docker run`, no Compose needed)
+
+You can also build and run everything inside a **single container** (using embedded Qdrant storage automatically via `scripts/docker_entrypoint.sh`):
+
+```bash
+docker build -t nepali-legal-rag . && docker run --rm -p 8000:8000 -e GEMINI_API_KEY="your_gemini_api_key" nepali-legal-rag
+```
+
+Once running, open:
+- **Chatbot & Observability Console:** http://localhost:8000/
+- **Swagger OpenAPI Docs:** http://localhost:8000/docs
+- **Health Check:** http://localhost:8000/health
 
 ### Option 2: Local Setup (Without Docker)
 

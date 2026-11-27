@@ -1,0 +1,14 @@
+.git
+.venv
+venv
+__pycache__
+*.py[cod]
+.pytest_cache
+.env
+*.exe
+*.log
+data/qdrant_local
+data/bm25.pkl
+data/embed_cache.sqlite
+data/query_rewrite_cache.json
+data/ocr/**/*.png
