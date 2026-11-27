@@ -2,14 +2,19 @@
 
 from __future__ import annotations
 
+import asyncio
+import copy
 import json
 import logging
+import threading
 import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from cachetools import TTLCache
 from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import HTMLResponse
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
 
@@ -22,6 +27,7 @@ from legal_rag.api.schemas import (
     SearchResponse,
 )
 from legal_rag.config import Settings, get_settings
+from legal_rag.extraction.normalize import normalize_nfc
 from legal_rag.gemini_client import GeminiClient
 from legal_rag.indexing.bm25 import BM25Index
 from legal_rag.indexing.embedder import BaseEmbedder, GeminiEmbedder, HashMockEmbedder
@@ -64,6 +70,8 @@ class AppState:
         self.qdrant = qdrant
         self.bm25 = bm25
         self.gemini = gemini
+        self.response_cache: TTLCache[str, Dict[str, Any]] = TTLCache(maxsize=500, ttl=300)
+        self.response_cache_lock = threading.Lock()
 
 
 def _build_default_state(settings: Settings) -> AppState:
@@ -209,6 +217,7 @@ def create_app(
         version="0.2.0",
         lifespan=lifespan,
     )
+    app.add_middleware(GZipMiddleware, minimum_size=512)
 
     @app.middleware("http")
     async def process_time_middleware(request: Request, call_next):
@@ -245,9 +254,10 @@ def create_app(
         return Response(content=generate_latest(), media_type=CONTENT_TYPE_LATEST)
 
     @app.post("/api/v1/verdicts/search", response_model=SearchResponse, tags=["search"])
-    def search_verdicts(req: SearchRequest) -> SearchResponse:
+    async def search_verdicts(req: SearchRequest) -> SearchResponse:
         rag: AppState = app.state.rag
-        if not req.query.strip():
+        q_norm = normalize_nfc(req.query.strip())
+        if not q_norm:
             raise HTTPException(status_code=400, detail="Query must not be blank.")
 
         filters_dict: Optional[Dict[str, Any]] = None
@@ -255,15 +265,50 @@ def create_app(
             raw_f = req.filters.model_dump(exclude_none=True)
             filters_dict = raw_f if raw_f else None
 
+        cache_key = json.dumps(
+            {
+                "q": q_norm,
+                "filters": filters_dict or {},
+                "top_k": req.top_k,
+                "use_hybrid": req.use_hybrid,
+                "expand_context": req.expand_context,
+                "max_chars": req.max_chars,
+            },
+            sort_keys=True,
+            ensure_ascii=False,
+        )
+
         SEARCH_REQUESTS_TOTAL.labels(use_hybrid=str(req.use_hybrid).lower()).inc()
         with SEARCH_LATENCY_SECONDS.time():
+            t_cache = time.perf_counter()
+            with rag.response_cache_lock:
+                cached = rag.response_cache.get(cache_key)
+            if cached is not None:
+                out = copy.deepcopy(cached)
+                if req.debug:
+                    hit_ms = round((time.perf_counter() - t_cache) * 1000.0, 2)
+                    out["timings_ms"] = {
+                        "rewrite": 0.0,
+                        "embed_query": 0.0,
+                        "dense": 0.0,
+                        "bm25": 0.0,
+                        "rrf": 0.0,
+                        "parent_context": 0.0,
+                        "total": hit_ms,
+                    }
+                else:
+                    out.pop("timings_ms", None)
+                return SearchResponse(**out)
+
             try:
-                result = rag.retriever.search(
+                result = await rag.retriever.search_async(
                     query=req.query,
                     top_k=req.top_k,
                     filters=filters_dict,
                     use_hybrid=req.use_hybrid,
                     debug=req.debug,
+                    expand_context=req.expand_context,
+                    max_chars=req.max_chars,
                 )
             except Exception as exc:  # noqa: BLE001
                 logger.exception("Search failed: %s", exc)
@@ -272,10 +317,15 @@ def create_app(
                     detail=f"Search backend error: {exc}",
                 ) from exc
 
+            to_cache = copy.deepcopy(result)
+            to_cache.pop("timings_ms", None)
+            with rag.response_cache_lock:
+                rag.response_cache[cache_key] = to_cache
+
         return SearchResponse(**result)
 
     @app.post("/api/v1/verdicts/chat", response_model=ChatResponse, tags=["chat"])
-    def chat_verdicts(req: ChatRequest) -> ChatResponse:
+    async def chat_verdicts(req: ChatRequest) -> ChatResponse:
         rag: AppState = app.state.rag
         if not req.query.strip():
             raise HTTPException(status_code=400, detail="Query must not be blank.")
@@ -288,7 +338,7 @@ def create_app(
         SEARCH_REQUESTS_TOTAL.labels(use_hybrid=str(req.use_hybrid).lower()).inc()
         with SEARCH_LATENCY_SECONDS.time():
             try:
-                search_res = rag.retriever.search(
+                search_res = await rag.retriever.search_async(
                     query=req.query,
                     top_k=req.top_k,
                     filters=filters_dict,
@@ -302,7 +352,8 @@ def create_app(
                 ) from exc
 
         if req.generate_answer:
-            answer, source = _synthesize_grounded_answer(
+            answer, source = await asyncio.to_thread(
+                _synthesize_grounded_answer,
                 req.query,
                 search_res["results"],
                 rag.gemini or rag.retriever.gemini,
@@ -392,6 +443,8 @@ def create_app(
             )
             rag.retriever.reload_indexes()
             rag.bm25 = rag.retriever.bm25
+            with rag.response_cache_lock:
+                rag.response_cache.clear()
             return result
         except FileNotFoundError as exc:
             raise HTTPException(status_code=404, detail=str(exc)) from exc
