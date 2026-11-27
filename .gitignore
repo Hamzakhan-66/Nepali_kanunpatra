@@ -1,0 +1,19 @@
+# Secrets & local env
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# Local runtime caches & large intermediate artifacts
+data/ocr/**/*.png
+data/qdrant_local/
+data/embed_cache.sqlite
+data/bm25.pkl
+data/query_rewrite_cache.json
+*.log
