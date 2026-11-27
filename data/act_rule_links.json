@@ -1,0 +1,54 @@
+{
+  "links": [
+    {
+      "act_id": "act-shram-2074",
+      "act_title": "श्रम ऐन, २०७४",
+      "rules_id": "rule-shram-2075",
+      "rules_title": "श्रम नियमावली, २०७५",
+      "method": "structural_enabling_clause",
+      "score": 0.98,
+      "evidence_span": "श्रम ऐन, २०७४ को दफा १८३",
+      "status": "confirmed"
+    },
+    {
+      "act_id": "act-muluki-karyabidhi-2074",
+      "act_title": "मुलुकी देवानी कार्यविधि संहिता, २०७४",
+      "rules_id": "rule-muluki-karyabidhi-2075",
+      "rules_title": "मुलुकी देवानी कार्यविधि नियमावली, २०७५",
+      "method": "structural_enabling_clause",
+      "score": 0.98,
+      "evidence_span": "मुलुकी देवानी कार्यविधि संहिता, २०७४ को दफा २८४",
+      "status": "confirmed"
+    },
+    {
+      "act_id": "act-sarbochcha-2048",
+      "act_title": "सर्वोच्च अदालत ऐन, २०४८",
+      "rules_id": "rule-sarbochcha-2074",
+      "rules_title": "सर्वोच्च अदालत नियमावली, २०७४",
+      "method": "structural_enabling_clause",
+      "score": 0.98,
+      "evidence_span": "सर्वोच्च अदालत ऐन, २०४८ को दफा ११",
+      "status": "confirmed"
+    },
+    {
+      "act_id": "act-nyaya-prashasan-2073",
+      "act_title": "न्याय प्रशासन ऐन, २०७३",
+      "rules_id": "rule-nyaya-prashasan-2073",
+      "rules_title": "न्याय प्रशासन नियमावली, २०७३",
+      "method": "exact_normalized_base",
+      "score": 0.95,
+      "evidence_span": "न्याय प्रशासन ऐन, २०७३ <-> न्याय प्रशासन नियमावली, २०७३",
+      "status": "confirmed"
+    },
+    {
+      "act_id": "act-jagga-2034",
+      "act_title": "जग्गा प्राप्ति ऐन, २०३४",
+      "rules_id": "rule-jagga-2034",
+      "rules_title": "जग्गा प्राप्ति नियमावली, २०३४",
+      "method": "structural_enabling_clause",
+      "score": 0.98,
+      "evidence_span": "जग्गा प्राप्ति ऐन, २०३४ को दफा ४२",
+      "status": "confirmed"
+    }
+  ]
+}
