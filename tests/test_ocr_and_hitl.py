@@ -67,8 +67,8 @@ def test_ocr_ladder_falls_back_from_recitation_to_l3_strips(tmp_path, monkeypatc
 
         def generate_from_image(self, image_bytes, prompt, mime_type="image/png", temperature=0.0, relax_safety=False):
             calls.append(relax_safety)
-            # L1 (first call) and L2 (second call) hit RECITATION; L3 strips (calls 3,4,5) succeed
-            if len(calls) <= 2:
+            # L1 (first call) hits RECITATION -> fail fast straight to L3 strips (calls 2,3,4)
+            if len(calls) == 1:
                 return SimpleNamespace(
                     text="",
                     finish_reason="RECITATION",
@@ -87,7 +87,7 @@ def test_ocr_ladder_falls_back_from_recitation_to_l3_strips(tmp_path, monkeypatc
     res = ocr_page_with_ladder(asset, gemini=FakeGemini(), settings=settings)
     assert res.level_used == "L3"
     assert not res.needs_review
-    assert len(calls) == 5  # L1 + L2 + 3 strips
+    assert len(calls) == 4  # L1 RECITATION -> fail fast -> L3 (3 strips)
 
 
 def test_hitl_resolve_patches_validates_and_logs_correction(tmp_path) -> None:

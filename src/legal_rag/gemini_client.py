@@ -218,8 +218,8 @@ class GeminiClient:
             )
         return self._client
 
-    def _run_with_retry(self, model: str, operation: str, fn):
-        max_retries = max(1, self.settings.gemini_max_retries)
+    def _run_with_retry(self, model: str, operation: str, fn, max_attempts: Optional[int] = None):
+        max_retries = max(1, max_attempts if max_attempts is not None else self.settings.gemini_max_retries)
         last_exc: Optional[Exception] = None
         for attempt in range(max_retries):
             self.rate_limiter.wait()
@@ -339,13 +339,13 @@ class GeminiClient:
             )
 
         try:
-            raw = self._run_with_retry(model_name, "ocr_image", lambda: _call(model_name))
+            raw = self._run_with_retry(model_name, "ocr_image", lambda: _call(model_name), max_attempts=2)
         except Exception as exc:  # noqa: BLE001
             fb = (self.settings.gemini_fallback_model or "").strip()
             if fb and fb != model_name and (_is_daily_quota_error(exc) or _is_retryable_exception(exc)):
                 logger.warning("Switching ocr_image to fallback model %s after %s: %s", fb, model_name, exc)
                 model_name = fb
-                raw = self._run_with_retry(model_name, "ocr_image", lambda: _call(model_name))
+                raw = self._run_with_retry(model_name, "ocr_image", lambda: _call(model_name), max_attempts=2)
             else:
                 raise
         prompt_t, cand_t, total_t = self._extract_usage(raw)

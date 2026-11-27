@@ -22,7 +22,7 @@ logger = logging.getLogger(__name__)
 
 @dataclass
 class PageAsset:
-    """Extracted metadata and rasterized PNG path for one PDF page."""
+    """Extracted metadata and rasterized page image path for one PDF page."""
 
     doc_id: str
     page_num: int  # 1-indexed
@@ -33,6 +33,7 @@ class PageAsset:
     has_usable_text_layer: bool
     width_px: int
     height_px: int
+    pdf_path: str = ""
 
 
 def is_text_layer_usable(
@@ -90,7 +91,7 @@ def extract_pdf_pages(
     max_pages: Optional[int] = None,
     start_page: int = 1,
 ) -> List[PageAsset]:
-    """Inspect text layers and rasterize pages of a PDF to PNG."""
+    """Inspect text layers and rasterize pages to grayscale JPEG at 150-200 DPI."""
     settings = settings or get_settings()
     pages_dir = settings.ocr_dir / doc_id / "pages"
     pages_dir.mkdir(parents=True, exist_ok=True)
@@ -111,10 +112,10 @@ def extract_pdf_pages(
                 min_devanagari=settings.ocr_min_text_layer_devanagari,
             )
 
-            img_path = pages_dir / f"page_{page_num}.png"
+            img_path = pages_dir / f"page_{page_num}.jpg"
             if force_rasterize or not img_path.exists():
-                pix = page.get_pixmap(matrix=mat, alpha=False)
-                pix.save(img_path.as_posix())
+                pix = page.get_pixmap(matrix=mat, colorspace=pymupdf.csGRAY, alpha=False)
+                pix.save(img_path.as_posix(), jpg_quality=80)
                 w, h = pix.width, pix.height
             else:
                 pix = page.get_pixmap(matrix=pymupdf.Matrix(1, 1), alpha=False)
@@ -132,6 +133,7 @@ def extract_pdf_pages(
                     has_usable_text_layer=usable,
                     width_px=w,
                     height_px=h,
+                    pdf_path=pdf_path.as_posix(),
                 )
             )
             logger.debug(

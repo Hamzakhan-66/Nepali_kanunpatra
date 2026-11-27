@@ -2,15 +2,20 @@
 
 from __future__ import annotations
 
+import asyncio
+import hashlib
 import io
 import json
 import logging
 import re
+import time
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+import pymupdf
 from PIL import Image
 
 from legal_rag.config import Settings, get_settings
@@ -22,6 +27,7 @@ from legal_rag.gemini_client import GeminiClient
 logger = logging.getLogger(__name__)
 
 BAD_FINISH_REASONS = {"RECITATION", "SAFETY", "MAX_TOKENS", "OTHER", "NO_CANDIDATES"}
+OCR_PROMPT_VERSION = "ocr_v2"
 
 
 @dataclass
@@ -89,9 +95,30 @@ def split_image_into_strips(
     image_path: Path,
     num_strips: int = 3,
     overlap_ratio: float = 0.05,
+    pdf_path: Optional[str] = None,
+    page_num: Optional[int] = None,
+    strip_dpi: int = 250,
 ) -> List[bytes]:
-    """Slice a page PNG into horizontal strips with ~5% vertical overlap."""
+    """Slice a page image into horizontal strips (~5% vertical overlap), optionally at 250 DPI from PDF."""
     strips: List[bytes] = []
+    if pdf_path and page_num and Path(pdf_path).exists():
+        zoom = strip_dpi / 72.0
+        with pymupdf.open(pdf_path) as doc:
+            idx = max(0, min(len(doc) - 1, page_num - 1))
+            pix = doc[idx].get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), colorspace=pymupdf.csGRAY, alpha=False)
+            with Image.open(io.BytesIO(pix.tobytes("png"))) as img:
+                w, h = img.size
+                step = h / num_strips
+                overlap_px = int(h * overlap_ratio)
+                for i in range(num_strips):
+                    top = max(0, int(i * step) - (overlap_px if i > 0 else 0))
+                    bottom = min(h, int((i + 1) * step) + (overlap_px if i < num_strips - 1 else 0))
+                    crop = img.crop((0, top, w, bottom))
+                    buf = io.BytesIO()
+                    crop.save(buf, format="PNG")
+                    strips.append(buf.getvalue())
+                return strips
+
     with Image.open(image_path) as img:
         w, h = img.size
         step = h / num_strips
@@ -172,13 +199,64 @@ def _load_cached_page_ocr(doc_ocr_dir: Path, page_num: int) -> Optional[PageOCRR
     return None
 
 
+def _page_cache_key(image_bytes: bytes, prompt_version: str, model: str) -> str:
+    h = hashlib.sha256()
+    h.update(image_bytes)
+    h.update(b"|")
+    h.update(prompt_version.encode("utf-8"))
+    h.update(b"|")
+    h.update(model.encode("utf-8"))
+    return h.hexdigest()
+
+
+def _load_hash_cache(settings: Settings, key: str, doc_id: str, page_num: int) -> Optional[PageOCRResult]:
+    cache_path = settings.ocr_cache_dir / f"{key}.json"
+    if not cache_path.exists():
+        return None
+    try:
+        data = json.loads(cache_path.read_text(encoding="utf-8"))
+        txt = normalize_text(data.get("text") or "")
+        if txt and not data.get("failed", True):
+            return PageOCRResult(
+                doc_id=doc_id,
+                page_num=page_num,
+                level_used=str(data.get("level_used", "L1")),
+                text=txt,
+                finish_reason=str(data.get("finish_reason", "STOP")),
+                devanagari_ratio=devanagari_ratio(txt),
+                needs_review=False,
+            )
+    except (json.JSONDecodeError, OSError):
+        return None
+    return None
+
+
+def _save_hash_cache(settings: Settings, key: str, res: PageOCRResult) -> None:
+    if res.needs_review or not res.text.strip():
+        return
+    settings.ocr_cache_dir.mkdir(parents=True, exist_ok=True)
+    cache_path = settings.ocr_cache_dir / f"{key}.json"
+    cache_path.write_text(
+        json.dumps(
+            {
+                "level_used": res.level_used,
+                "finish_reason": res.finish_reason,
+                "failed": False,
+                "text": res.text,
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+
+
 def ocr_page_with_ladder(
     asset: PageAsset,
     gemini: GeminiClient,
     settings: Optional[Settings] = None,
-    prefer_text_layer: bool = False,
+    prefer_text_layer: bool = True,
 ) -> PageOCRResult:
-    """Run L1 -> L2 -> L3 -> L4 -> L5 fallback ladder on a single PDF page."""
+    """Run L1 -> (RECITATION -> L3) -> L4 -> L5 fallback ladder on a single PDF page."""
     settings = settings or get_settings()
     doc_ocr_dir = settings.ocr_dir / asset.doc_id
     image_path = Path(asset.image_path)
@@ -217,6 +295,13 @@ def ocr_page_with_ladder(
         )
 
     image_bytes = image_path.read_bytes()
+    mime_type = "image/jpeg" if image_path.suffix.lower() in (".jpg", ".jpeg") else "image/png"
+    model_id = str(getattr(settings, "gemini_model", "default"))
+    hash_key = _page_cache_key(image_bytes, OCR_PROMPT_VERSION, model_id)
+    hash_hit = _load_hash_cache(settings, hash_key, asset.doc_id, asset.page_num)
+    if hash_hit is not None:
+        logger.info("Reusing sha256 cached %s OCR for %s page %d", hash_hit.level_used, asset.doc_id, asset.page_num)
+        return hash_hit
     prompt_v1 = _load_prompt(
         settings.prompts_dir,
         "ocr_page_v1.md",
@@ -241,7 +326,7 @@ def ocr_page_with_ladder(
                 resp = gemini.generate_from_image(
                     image_bytes=image_bytes,
                     prompt=prompt,
-                    mime_type="image/png",
+                    mime_type=mime_type,
                     temperature=0.0,
                     relax_safety=relax_safety,
                 )
@@ -267,7 +352,7 @@ def ocr_page_with_ladder(
                 attempts.append({k: v for k, v in record.items() if k != "text"})
 
                 if not failed:
-                    return PageOCRResult(
+                    out_res = PageOCRResult(
                         doc_id=asset.doc_id,
                         page_num=asset.page_num,
                         level_used=level,
@@ -278,8 +363,17 @@ def ocr_page_with_ladder(
                         fail_reasons=[],
                         attempts=attempts,
                     )
+                    _save_hash_cache(settings, hash_key, out_res)
+                    return out_res
                 if best_candidate is None or len(norm) > len(best_candidate[1]):
                     best_candidate = (level, norm, resp.finish_reason, reasons)
+                if resp.finish_reason.upper() == "RECITATION":
+                    logger.info(
+                        "Page %d %s returned RECITATION; failing fast to L3 strips",
+                        asset.page_num,
+                        level,
+                    )
+                    break
             except Exception as exc:  # noqa: BLE001
                 err_rec = {
                     "level": level,
@@ -291,9 +385,16 @@ def ocr_page_with_ladder(
                 _save_raw_attempt(doc_ocr_dir, asset.page_num, level, err_rec)
                 attempts.append({k: v for k, v in err_rec.items() if k != "text"})
 
-        # L3: Horizontal strip splitting (3 strips with 5% overlap)
+        # L3: Horizontal strip splitting (3 strips with 5% overlap, 250 DPI when PDF available)
         try:
-            strips = split_image_into_strips(image_path, num_strips=3, overlap_ratio=0.05)
+            strips = split_image_into_strips(
+                image_path,
+                num_strips=3,
+                overlap_ratio=0.05,
+                pdf_path=asset.pdf_path or None,
+                page_num=asset.page_num,
+                strip_dpi=250,
+            )
             strip_texts: List[str] = []
             strip_reasons: List[str] = []
             strip_finishes: List[str] = []
@@ -332,7 +433,7 @@ def ocr_page_with_ladder(
             attempts.append({k: v for k, v in record.items() if k != "text"})
 
             if not failed:
-                return PageOCRResult(
+                out_res = PageOCRResult(
                     doc_id=asset.doc_id,
                     page_num=asset.page_num,
                     level_used="L3",
@@ -343,6 +444,8 @@ def ocr_page_with_ladder(
                     fail_reasons=[],
                     attempts=attempts,
                 )
+                _save_hash_cache(settings, hash_key, out_res)
+                return out_res
             if best_candidate is None or len(stitched) > len(best_candidate[1]):
                 best_candidate = ("L3", stitched, ",".join(strip_finishes), reasons)
         except Exception as exc:  # noqa: BLE001
@@ -438,26 +541,49 @@ def ocr_document(
     assets: List[PageAsset],
     gemini: GeminiClient,
     settings: Optional[Settings] = None,
-    prefer_text_layer: bool = False,
+    prefer_text_layer: bool = True,
 ) -> List[PageOCRResult]:
-    """OCR all pages of a document and persist full.txt + pages_summary.json."""
+    """OCR all pages concurrently (semaphore-bounded) and persist full.txt + pages_summary.json."""
     settings = settings or get_settings()
     if not assets:
         return []
     doc_id = assets[0].doc_id
     doc_ocr_dir = settings.ocr_dir / doc_id
     doc_ocr_dir.mkdir(parents=True, exist_ok=True)
+    concurrency = max(1, int(getattr(settings, "ocr_concurrency", 4)))
 
-    results: List[PageOCRResult] = []
-    for asset in assets:
-        # Check cached successful page summary if full.txt & pages_summary already exist
-        res = ocr_page_with_ladder(
-            asset,
-            gemini=gemini,
-            settings=settings,
-            prefer_text_layer=prefer_text_layer,
-        )
-        results.append(res)
+    async def _run_all() -> List[PageOCRResult]:
+        sem = asyncio.Semaphore(concurrency)
+
+        async def _one(asset: PageAsset) -> PageOCRResult:
+            async with sem:
+                t0 = time.perf_counter()
+                res = await asyncio.to_thread(
+                    ocr_page_with_ladder,
+                    asset,
+                    gemini,
+                    settings,
+                    prefer_text_layer,
+                )
+                logger.info(
+                    "[ocr_page] doc=%s page=%d level=%s duration_ms=%.2f",
+                    asset.doc_id,
+                    asset.page_num,
+                    res.level_used,
+                    (time.perf_counter() - t0) * 1000.0,
+                )
+                return res
+
+        return list(await asyncio.gather(*[_one(a) for a in assets]))
+
+    try:
+        asyncio.get_running_loop()
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            results = pool.submit(lambda: asyncio.run(_run_all())).result()
+    except RuntimeError:
+        results = asyncio.run(_run_all())
+
+    results.sort(key=lambda r: r.page_num)
 
     full_parts = []
     for res in results:

@@ -47,11 +47,13 @@ class Settings(BaseSettings):
     scraper_timeout_sec: int = Field(default=30, alias="SCRAPER_TIMEOUT_SEC")
 
     # OCR & Parsing
-    ocr_dpi: int = Field(default=220, alias="OCR_DPI")
+    ocr_dpi: int = Field(default=180, alias="OCR_DPI")
+    ocr_concurrency: int = Field(default=4, alias="OCR_CONCURRENCY")
     ocr_max_pages: int = Field(default=8, alias="OCR_MAX_PAGES")
     ocr_min_devanagari_ratio: float = Field(default=0.45, alias="OCR_MIN_DEVANAGARI_RATIO")
     ocr_min_text_layer_devanagari: float = Field(default=0.55, alias="OCR_MIN_TEXT_LAYER_DEVANAGARI")
     ocr_max_attempts_per_step: int = Field(default=2, alias="OCR_MAX_ATTEMPTS_PER_STEP")
+    pipeline_version: str = Field(default="v2", alias="PIPELINE_VERSION")
     bs_min_year: int = Field(default=1990, alias="BS_MIN_YEAR")
     bs_max_year: int = Field(default=2100, alias="BS_MAX_YEAR")
     current_bs_year: int = Field(default=2083, alias="CURRENT_BS_YEAR")
@@ -113,12 +115,21 @@ class Settings(BaseSettings):
     def act_rule_links_path(self) -> Path:
         return self.data_dir / "act_rule_links.json"
 
+    @property
+    def ocr_cache_dir(self) -> Path:
+        return self.data_dir / "ocr_cache"
+
+    @property
+    def pipeline_state_path(self) -> Path:
+        return self.data_dir / ".pipeline_state.json"
+
     def ensure_dirs(self) -> None:
         """Create required data subdirectories."""
         for p in (
             self.data_dir,
             self.raw_dir,
             self.ocr_dir,
+            self.ocr_cache_dir,
             self.processed_dir,
             self.review_queue_dir,
         ):

@@ -118,13 +118,30 @@ def build_processed_document(
     return doc
 
 
+def _load_pipeline_state(path: Path) -> Dict[str, Any]:
+    if path.exists():
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            if isinstance(data, dict):
+                return data
+        except (json.JSONDecodeError, OSError):
+            pass
+    return {"pipeline_version": "", "docs": {}}
+
+
+def _save_pipeline_state(path: Path, state: Dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
 def run_pipeline(
     settings: Optional[Settings] = None,
     max_pages_per_doc: Optional[int] = None,
-    prefer_text_layer: bool = False,
+    prefer_text_layer: bool = True,
     allow_mock_embedder: bool = False,
+    force: bool = False,
 ) -> Dict[str, Any]:
-    """Run full end-to-end NKP pipeline: scrape -> OCR -> parse -> remediate -> chunk -> index."""
+    """Run incremental end-to-end NKP pipeline: scrape -> OCR -> parse -> remediate -> chunk -> index."""
     settings = settings or get_settings()
     settings.ensure_dirs()
     gemini = GeminiClient(settings=settings)
@@ -135,10 +152,35 @@ def run_pipeline(
         logger.warning("No PDFs found in %s after scrape.", settings.raw_dir)
         return {"documents": 0, "chunks_indexed": 0}
 
+    prev_state = _load_pipeline_state(settings.pipeline_state_path)
+    prev_docs = prev_state.get("docs", {}) if prev_state.get("pipeline_version") == settings.pipeline_version else {}
+
     all_errors: List[ErrorRecord] = []
     processed_docs: List[Dict[str, Any]] = []
+    skipped_unchanged = 0
+    changed_doc_ids: set[str] = set()
 
     for src in sources:
+        proc_path = settings.processed_dir / f"{src.doc_id}.json"
+        cached_meta = prev_docs.get(src.doc_id)
+        if (
+            not force
+            and isinstance(cached_meta, dict)
+            and cached_meta.get("sha256") == src.sha256
+            and cached_meta.get("pipeline_version") == settings.pipeline_version
+            and proc_path.exists()
+        ):
+            try:
+                existing_doc = json.loads(proc_path.read_text(encoding="utf-8"))
+                if existing_doc.get("chunks"):
+                    processed_docs.append(existing_doc)
+                    skipped_unchanged += 1
+                    logger.info("Skipping unchanged %s (sha256=%s, version=%s)", src.doc_id, src.sha256[:12], settings.pipeline_version)
+                    continue
+            except (json.JSONDecodeError, OSError):
+                pass
+
+        changed_doc_ids.add(src.doc_id)
         pdf_path = Path(src.pdf_path)
         logger.info("Processing %s (%s, %d pages)", src.doc_id, pdf_path.name, src.page_count)
 
@@ -198,7 +240,6 @@ def run_pipeline(
         doc["chunks"] = chunks
         doc["extraction"]["timings_ms"] = doc_timings
 
-        proc_path = settings.processed_dir / f"{src.doc_id}.json"
         proc_path.write_text(json.dumps(doc, ensure_ascii=False, indent=2), encoding="utf-8")
         processed_docs.append(doc)
         logger.info(
@@ -209,6 +250,26 @@ def run_pipeline(
             len(chunks),
             len(doc_errors),
         )
+
+    store = QdrantVerdictStore(settings=settings)
+    if (
+        not force
+        and not changed_doc_ids
+        and skipped_unchanged == len(sources)
+        and settings.bm25_path.exists()
+        and settings.act_rule_links_path.exists()
+        and store.count() > 0
+    ):
+        logger.info("All %d documents unchanged and indexed; exiting fast.", skipped_unchanged)
+        return {
+            "documents": len(processed_docs),
+            "skipped_unchanged": skipped_unchanged,
+            "total_errors": 0,
+            "indexable_chunks": sum(len(d.get("chunks", [])) for d in processed_docs),
+            "qdrant_indexed": store.count(),
+            "act_rule_links": 0,
+            "skipped_index": True,
+        }
 
     # 7. Write global ingestion_error_log.json
     write_error_log(settings.error_log_path, errors=all_errors, doc_count=len(processed_docs))
@@ -226,7 +287,6 @@ def run_pipeline(
                 st,
             )
 
-    # Fallback: if no docs passed due to missing API key, still persist BM25 if requested
     bm25_index = BM25Index(indexable_chunks)
     bm25_index.save(settings.bm25_path)
 
@@ -244,7 +304,6 @@ def run_pipeline(
             index_timings: Dict[str, float] = {}
             with timed_stage("embed_batch", index_timings, log=True):
                 vectors = embedder.embed_documents([c["embedded_text"] for c in indexable_chunks])
-            store = QdrantVerdictStore(settings=settings)
             if not store.wait_until_ready(timeout_sec=60):
                 raise RuntimeError(f"Qdrant at {settings.qdrant_url} did not become ready in time.")
             with timed_stage("qdrant_upsert", index_timings, log=True):
@@ -253,8 +312,21 @@ def run_pipeline(
     # 9. Act <-> Niyamawali linking prototype
     links = generate_act_rule_links(settings=settings)
 
+    new_state = {
+        "pipeline_version": settings.pipeline_version,
+        "docs": {
+            src.doc_id: {
+                "sha256": src.sha256,
+                "pipeline_version": settings.pipeline_version,
+            }
+            for src in sources
+        },
+    }
+    _save_pipeline_state(settings.pipeline_state_path, new_state)
+
     return {
         "documents": len(processed_docs),
+        "skipped_unchanged": skipped_unchanged,
         "total_errors": len(all_errors),
         "indexable_chunks": len(indexable_chunks),
         "qdrant_indexed": indexed_count,
@@ -275,7 +347,13 @@ def main(argv: list[str] | None = None) -> int:
     p_run.add_argument(
         "--prefer-text-layer",
         action="store_true",
-        help="Use usable Devanagari text layer directly when available",
+        default=True,
+        help="Use usable Devanagari text layer directly when available (default: true)",
+    )
+    p_run.add_argument(
+        "--force",
+        action="store_true",
+        help="Force re-processing even if sha256 and pipeline_version match",
     )
     p_run.add_argument(
         "--allow-mock-embedder",
@@ -289,6 +367,7 @@ def main(argv: list[str] | None = None) -> int:
             max_pages_per_doc=args.max_pages or None,
             prefer_text_layer=args.prefer_text_layer,
             allow_mock_embedder=args.allow_mock_embedder,
+            force=args.force,
         )
         print(json.dumps(summary, ensure_ascii=False, indent=2))
         return 0
